@@ -1436,10 +1436,38 @@ function toggleOffHand() {
     updateDerivedStats();
 }
 
-function updateCoins(val) {
-    appState.coins = parseInt(val) || 0;
+
+function modifyCoins(multiplier) {
+    const input = document.getElementById('coin-transaction');
+    if (!input) return;
+
+    const val = parseInt(input.value);
+    if (isNaN(val) || val <= 0) {
+        alert("Introduce una cantidad válida mayor que 0.");
+        return;
+    }
+
+    const delta = val * multiplier;
+    const newTotal = (appState.coins || 0) + delta;
+
+    if (newTotal < 0) {
+        alert("No tienes suficientes monedas para realizar esta acción.");
+        return; // Reject transaction
+    }
+
+    appState.coins = newTotal;
     saveState();
+
+    // Update Display
+    if (document.getElementById('coin-total')) {
+        document.getElementById('coin-total').textContent = appState.coins;
+    }
+
+    // Clear input
+    input.value = '';
 }
+
+// Replaces updateCoins if it existed, but we keep modifyCoins as primary.
 
 function loadDataToUI() {
     // General
@@ -1468,7 +1496,9 @@ function loadDataToUI() {
     if (chestNotesEl) chestNotesEl.value = appState.chestNotes || "";
 
     // Coins
-    if (document.getElementById('inventory-coins')) document.getElementById('inventory-coins').value = appState.coins || 0;
+    if (document.getElementById('coin-total')) {
+        document.getElementById('coin-total').textContent = appState.coins || 0;
+    }
 
     updateAlignmentUI();
     renderEquipment(); // This handles all equipment/weapons/backpack logic

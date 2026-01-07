@@ -236,16 +236,28 @@
                     <!-- Populated by JS -->
                 </div>
                 <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.5rem;">
-                    <div class="flex-row">
-                        <label><i class="fas fa-coins" style="color:var(--accent-gold);"></i> Monedas</label>
-                        <input type="number" id="inventory-coins" style="width: 100px; text-align: right;" value="0"
-                            onchange="updateCoins(this.value)">
+                    <div class="flex-column" style="gap:0.5rem;">
+                        <label><i class="fas fa-coins" style="color:var(--accent-gold);"></i> Monedas: <span
+                                id="coin-total"
+                                style="font-weight:bold; font-size:1.1rem; color:var(--text-primary);">0</span></label>
+                        <div style="display:flex; gap:0.5rem;">
+                            <input type="number" id="coin-transaction" placeholder="Cant." style="width:80px;"
+                                class="small-input">
+                            <button class="btn-small p-1" style="background:var(--accent-gold); color:black;"
+                                onclick="modifyCoins(1)">Ingr.</button>
+                            <button class="btn-small p-1"
+                                style="background:var(--bg-tertiary); border:1px solid var(--accent-red); color:var(--accent-red);"
+                                onclick="modifyCoins(-1)">Gast.</button>
+                        </div>
                     </div>
                 </div>
                 <div style="margin-top: 1rem;">
                     <label class="stat-label">Baúl / Cofre</label>
-                    <textarea id="storage-chest" rows="3" placeholder="Objetos guardados en casa..."
-                        style="width:100%;"></textarea>
+                    <div id="chest-container" class="grid-1" style="margin-bottom:0.5rem;">
+                        <!-- JS populated -->
+                    </div>
+                    <textarea id="chest-notes" rows="2" placeholder="Notas del baúl..."
+                        style="width:100%; font-size:0.8rem;"></textarea>
                 </div>
             </div>
         </section>
