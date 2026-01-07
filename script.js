@@ -85,6 +85,10 @@ const DEFAULT_ITEMS = {
         { id: 'o_shield_s', name: 'Escudo ligero', tc: -1, loc: -2 },
         { id: 'o_shield_l', name: 'Escudo pesado', tc: -2, loc: -3 },
         { id: 'o_torch', name: 'Antorcha', tc: 0 }
+    ],
+    consumables: [
+        { id: 'c_bread', name: 'Pan', type: 'consumable', effect: 'hp', val: 10, desc: 'Restaura +10 PV' },
+        { id: 'c_cheese', name: 'Queso', type: 'consumable', effect: 'hp', val: 5, desc: 'Restaura +5 PV' }
     ]
 };
 
@@ -1047,7 +1051,11 @@ function renderSmartSlot(areaId, slots) {
         const backpackItems = appState.backpack.filter(i => i && isCompatible(i, slot));
 
         // Build Select Options
-        let optionsHtml = `<option value="">(Vacío)</option>`;
+        let emptyLabel = "(Vacío)";
+        if (slot === 'mainHand') {
+            emptyLabel = "Sin Arma (CON) [D:1] [TC:0]";
+        }
+        let optionsHtml = `<option value="">${emptyLabel}</option>`;
 
         // Add current item as an option (marked selected)
         // BUT current item is NOT in backpack effectively (it's in slot).
@@ -1169,7 +1177,26 @@ function setSlot(slot, item) {
 
 function addToBackpack(item) {
     if (!appState.backpack) appState.backpack = new Array(8).fill(null);
-    const idx = appState.backpack.findIndex(x => x === null);
+
+    // Stacking Logic for Consumables
+    if (item.type === 'consumable') {
+        // Find existing stack
+        // match by name because IDs might be unique for instances
+        const stackIdx = appState.backpack.findIndex(x => x && x.type === 'consumable' && x.name === item.name);
+
+        if (stackIdx !== -1) {
+            // Stack found
+            if (!appState.backpack[stackIdx].qty) appState.backpack[stackIdx].qty = 1;
+            appState.backpack[stackIdx].qty += 1;
+            // "item" is merged, so we don't place it in a new slot.
+            return;
+        } else {
+            // New stack, ensure qty = 1
+            if (!item.qty) item.qty = 1;
+        }
+    }
+
+    const idx = appState.backpack.findIndex(x => x === null || x === undefined || (typeof x === 'string' && x === ''));
     if (idx !== -1) {
         appState.backpack[idx] = item;
     } else {
@@ -1272,6 +1299,33 @@ function dropItem(from, index) {
     saveState();
     renderBackpack();
     renderChestUi();
+}
+
+function consumeItem(index) {
+    const item = appState.backpack[index];
+    if (!item || item.type !== 'consumable') return;
+
+    if (confirm(`¿Quieres consumir "${item.name}"? (${item.desc})`)) {
+        // Apply Effect
+        if (item.effect === 'hp') {
+            appState.vitals.hpCurrent += item.val;
+            if (appState.vitals.hpCurrent > appState.vitals.hpMax) {
+                appState.vitals.hpCurrent = appState.vitals.hpMax;
+            }
+            alert(`Has recuperado ${item.val} PV.`);
+        }
+
+        // Reduce Quantity
+        if (item.qty > 1) {
+            item.qty -= 1;
+        } else {
+            appState.backpack[index] = null;
+        }
+
+        saveState();
+        renderBackpack();
+        loadDataToUI(); // To update HP display
+    }
 }
 
 // Placeholder for equip logic
@@ -1565,12 +1619,25 @@ function renderBackpack() {
             `;
         } else {
             // Filled Slot
+            let qtyLabel = "";
+            let actionBtn = "";
+
+            if (item.qty && item.qty > 1) {
+                qtyLabel = `<span style="background:var(--accent-gold); color:black; padding:0 0.4rem; border-radius:10px; font-size:0.8rem; margin-left:0.5rem;">x${item.qty}</span>`;
+            }
+
+            if (item.type === 'consumable') {
+                actionBtn = `<button class="btn-icon small" title="Usar" onclick="consumeItem(${index})"><i class="fas fa-apple-alt"></i></button>`;
+            } else {
+                actionBtn = getEquipButton(index, item);
+            }
+
             div.innerHTML = `
                 <div style="padding:0.5rem; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:4px;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-weight:bold; color:var(--text-primary);">${item.name}</span>
+                        <span style="font-weight:bold; color:var(--text-primary);">${item.name} ${qtyLabel}</span>
                         <div>
-                             ${getEquipButton(index, item)}
+                             ${actionBtn}
                             <button class="btn-icon small" title="Mover al Baúl" onclick="moveToChest(${index})"><i class="fas fa-box"></i></button>
                             <button class="btn-icon small" title="Tirar" onclick="dropItem('backpack', ${index})" style="color:var(--accent-red);"><i class="fas fa-trash"></i></button>
                         </div>
@@ -1676,6 +1743,11 @@ function renderItemManager(filter) {
     if (filter === 'all' || filter === 'weapons') {
         items = items.concat(cat.weapons.map(x => ({ ...x, type: 'weapon' })));
     }
+    if (filter === 'all' || filter === 'consumables') {
+        if (cat.consumables) {
+            items = items.concat(cat.consumables.map(x => ({ ...x, type: 'consumable' })));
+        }
+    }
 
     // Filter "None" items? Maybe keep them for unequip logic, but for "Add Item" they are useless.
     items = items.filter(i => !i.id.includes('none'));
@@ -1708,6 +1780,9 @@ function addItemFromManager(itemTemplate) {
     const success = addItemToInventory(newItem);
     if (!success) {
         alert("No se pudo añadir el objeto.");
+    } else {
+        // Optional: Toast or small alert to confirm
+        alert(`Añadido: ${newItem.name}`);
     }
 }
 
