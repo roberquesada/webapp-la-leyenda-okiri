@@ -601,3 +601,17 @@ textarea:focus {
     color: var(--bg-primary);
     box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
 }
+
+/* Info Icon in Character Creation */
+.fa-question-circle {
+    color: var(--accent-gold);
+    cursor: pointer;
+    margin-left: 0.5rem;
+    transition: transform 0.2s, opacity 0.2s;
+    opacity: 0.8;
+}
+
+.fa-question-circle:hover {
+    transform: scale(1.1);
+    opacity: 1;
+}

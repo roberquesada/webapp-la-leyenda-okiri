@@ -148,6 +148,15 @@ function toggleGameActions(hasGame) {
 
 
 // --- CHARACTER CREATION WIZARD (2-STEP) ---
+const ATTR_DESCRIPTIONS = {
+    "FUE": "Se utiliza en la tiradas relacionadas con poner a prueba tu capacidad muscular: levantar objetos pesados, empujar, romper puertas, placar, etc. También se usa para calcular el daño de las armas 'pesadas'.",
+    "AGI": "Movimientos de maniobra: saltar, esquivar, volteretas, mantener equilibrio, etc. Se usa para calcular el daño de las armas 'ligeras' y arrojadizas.",
+    "DES": "Movimientos precisos y/o silenciosos: atacar, sigilo, abrir cerraduras, robar, trampas, reparaciones, costura, etc. Se usa para calcular el daño de las armas 'precisas' y a distancia (arcos y ballestas).",
+    "INT": "Capacidad de aprender, procesar información y la memoria. Se utiliza para investigar, buscar, crear objetos, sanar heridas y conocimientos en general. Importante para la magia.",
+    "VOL": "Es la medida de tu encanto natural, tu fuerza de voluntad y tu entereza mental. Te ayuda en interacciones sociales y a resistir el miedo o la manipulación.",
+    "CON": "Se utiliza en las tiradas de aguante físico: resistir venenos, enfermedades, cansancio, frío, hambre, etc. Determina tus puntos de vida iniciales."
+};
+
 let wizRaceId = null;
 let wizPoints = 0;
 let wizAttrs = {};
@@ -270,7 +279,10 @@ function renderWizAttributes() {
         if (val < 0) color = 'var(--accent-red)';
 
         div.innerHTML = `
-            <div class="stat-label">${key}</div>
+            <div style="display:flex; justify-content:center; align-items:center; margin-bottom:0.2rem;">
+                <span class="stat-label" style="margin:0;">${key}</span>
+                <i class="fas fa-question-circle" onclick="showAttrInfo('${key}')"></i>
+            </div>
             <div class="flex-row" style="justify-content:center; margin-top:0.5rem;">
                 <button class="btn-icon small" onclick="adjustWizAttr('${key}', -1, ${minVal})">-</button>
                 <span style="font-size:1.4rem; font-weight:bold; width:30px; text-align:center; color:${color}">${val > 0 ? '+' + val : val}</span>
@@ -281,6 +293,26 @@ function renderWizAttributes() {
     });
 
     updateFinishBtn();
+}
+
+function showAttrInfo(key) {
+    const desc = ATTR_DESCRIPTIONS[key] || "Sin descripción disponible.";
+    const titles = {
+        "FUE": "FUERZA",
+        "AGI": "AGILIDAD",
+        "DES": "DESTREZA",
+        "INT": "INTELIGENCIA",
+        "VOL": "VOLUNTAD",
+        "CON": "CONSTITUCIÓN"
+    };
+
+    document.getElementById('info-title').textContent = (titles[key] || key);
+    document.getElementById('info-desc').textContent = desc;
+    document.getElementById('info-modal').style.display = 'flex';
+}
+
+function closeInfoModal() {
+    document.getElementById('info-modal').style.display = 'none';
 }
 
 function adjustWizAttr(attr, delta, limitVal) {

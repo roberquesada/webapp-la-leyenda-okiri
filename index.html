@@ -569,6 +569,21 @@
             </div>
         </div>
     </div>
+
+    <!-- Info Modal -->
+    <div id="info-modal" class="modal-overlay" onclick="closeInfoModal()"
+        style="display: none; align-items: center; justify-content: center;">
+        <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 400px;">
+            <h3 id="info-title"
+                style="color:var(--accent-gold); border-bottom:1px solid var(--border-color); padding-bottom:0.5rem; margin-bottom:1rem;">
+                TITULO</h3>
+            <p id="info-desc" style="line-height:1.6; color:var(--text-primary); margin-bottom:1.5rem;">Descripción...
+            </p>
+            <div style="text-align: center;">
+                <button class="btn-small" onclick="closeInfoModal()" style="min-width: 100px;">Cerrar</button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>
