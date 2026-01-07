@@ -52,7 +52,6 @@ const RACE_DATA = [
 // --- STATE MANAGEMENT ---
 const defaultState = {
     general: {
-        name: "",
         race: "",
         height: "",
         weight: "",
@@ -116,9 +115,9 @@ function init() {
     updateDerivedStats();
 
     // Auto-save listeners
-    document.getElementById('char-name').addEventListener('input', (e) => { appState.general.name = e.target.value; saveState(); updateHeader(); });
+
     // Race inputs disabled
-    document.getElementById('char-level').addEventListener('input', (e) => { appState.general.level = parseInt(e.target.value); saveState(); updateHeader(); });
+    document.getElementById('char-level').addEventListener('input', (e) => { appState.general.level = parseInt(e.target.value); saveState(); });
     document.getElementById('char-exp').addEventListener('input', (e) => { appState.general.exp = parseInt(e.target.value); saveState(); });
     document.getElementById('notes').addEventListener('input', (e) => { appState.notes = e.target.value; saveState(); });
 
@@ -389,8 +388,7 @@ function exportData() {
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
     const date = new Date().toISOString().split('T')[0];
-    const safeName = (appState.general.name || 'personaje').replace(/[^a-z0-9]/gi, '_').toLowerCase();
-    downloadAnchor.setAttribute("download", `okiri_save_${safeName}_${date}.json`);
+    downloadAnchor.setAttribute("download", `okiri_save_${date}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -671,18 +669,13 @@ function updateDerivedStats() {
     if (elTcDet) elTcDet.textContent = `Atrib (${weapon.attr}) + Arma (${weapon.tc})`;
 }
 
-function updateHeader() {
-    const elName = document.getElementById('header-name');
-    const elLevel = document.getElementById('header-level');
-    if (elName) elName.textContent = appState.general.name || "Sin Nombre";
-    if (elLevel) elLevel.textContent = appState.general.level || 1;
-}
+
 
 
 function loadDataToUI() {
     // General
     const inputs = {
-        'char-name': appState.general.name,
+
         'char-race': appState.general.race,
         'char-height': appState.general.height || "",
         'char-weight': appState.general.weight || "",
@@ -717,7 +710,7 @@ function loadDataToUI() {
 
     renderBackpack();
     renderEGrid();
-    updateHeader();
+
 }
 
 // --- BACKPACK ---

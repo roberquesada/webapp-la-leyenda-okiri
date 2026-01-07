@@ -97,14 +97,7 @@ textarea:focus {
     border-color: var(--accent-gold);
 }
 
-/* Header */
-header {
-    text-align: center;
-    padding: 1rem 0;
-    border-bottom: 2px solid var(--accent-gold-dim);
-    margin-bottom: 1rem;
-    background: var(--bg-secondary);
-}
+
 
 /* Navigation */
 .bottom-nav {
