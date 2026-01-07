@@ -317,7 +317,46 @@ textarea:focus {
     font-style: italic;
 }
 
-/* Combat & Spells */
+/* Icon Buttons (+/-) */
+.btn-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    /* Circular */
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.btn-icon:hover {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+}
+
+.btn-icon:active {
+    transform: scale(0.9);
+}
+
+.btn-icon.small {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.btn-icon.big-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
 .btn-small {
     padding: 0.2rem 0.5rem;
     background: var(--bg-tertiary);
@@ -510,7 +549,55 @@ textarea:focus {
     line-height: 1.4;
 }
 
-.race-highlight {
+/* Alignment Styles */
+.alignment-track {
+    display: flex;
+    justify-content: space-between;
+    background: var(--bg-primary);
+    border-radius: 4px;
+    padding: 2px;
+    border: 1px solid var(--border-color);
+}
+
+.align-step {
+    flex: 1;
+    text-align: center;
+    padding: 4px 0;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-radius: 2px;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+}
+
+.align-step:hover {
+    background: var(--bg-tertiary);
     color: var(--text-primary);
+}
+
+.align-step.active {
+    background: var(--text-primary);
+    color: var(--bg-primary);
     font-weight: bold;
+}
+
+/* Dynamic coloring for active states based on value */
+.align-step[data-val^="-"].active {
+    background: var(--accent-red);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+}
+
+.align-step[data-val="0"].active {
+    background: var(--text-secondary);
+}
+
+.align-step[data-val^="1"].active,
+.align-step[data-val^="2"].active,
+.align-step[data-val^="3"].active,
+.align-step[data-val^="4"].active,
+.align-step[data-val^="5"].active {
+    background: var(--accent-gold);
+    color: var(--bg-primary);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
 }

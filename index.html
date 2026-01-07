@@ -65,8 +65,6 @@
                     <div style="text-align: center;">
                         <label class="stat-label" style="display:block;">VIDA <small>(máx 40)</small></label>
                         <div class="flex-row" style="justify-content: center;">
-                            <!-- Only + button for Max HP as per usual leveling rules, but allowing - for correction might be good. Sticking to + for now or both? User said "incrementar". Let's provide +/- for flexibility but style clearly -->
-                            <button class="btn-icon small" onclick="adjustStat('hp-max', -1)">-</button>
                             <span id="hp-max-display"
                                 style="font-size: 1.4rem; font-weight: bold; margin: 0 0.5rem;">40</span>
                             <button class="btn-icon small" onclick="adjustStat('hp-max', 1)">+</button>
@@ -88,7 +86,6 @@
                     <div style="text-align: center;">
                         <label class="stat-label" style="display:block;">PODER <small>(máx 10)</small></label>
                         <div class="flex-row" style="justify-content: center;">
-                            <button class="btn-icon small" onclick="adjustStat('pp-max', -1)">-</button>
                             <span id="pp-max-display"
                                 style="font-size: 1.4rem; font-weight: bold; margin: 0 0.5rem;">10</span>
                             <button class="btn-icon small" onclick="adjustStat('pp-max', 1)">+</button>
@@ -102,6 +99,25 @@
                                 style="font-size: 1.8rem; font-weight: bold; margin: 0 0.5rem; color: var(--accent-blue);">10</span>
                             <button class="btn-icon big-btn" onclick="adjustStat('pp-current', 1)">+</button>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Alignment Section -->
+                <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <label class="stat-label"
+                        style="display:block; text-align:center; margin-bottom:0.5rem;">ALINEACIÓN</label>
+                    <div class="alignment-track">
+                        <div class="align-step" data-val="-5" onclick="setAlignment(-5)">-5</div>
+                        <div class="align-step" data-val="-4" onclick="setAlignment(-4)">-4</div>
+                        <div class="align-step" data-val="-3" onclick="setAlignment(-3)">-3</div>
+                        <div class="align-step" data-val="-2" onclick="setAlignment(-2)">-2</div>
+                        <div class="align-step" data-val="-1" onclick="setAlignment(-1)">-1</div>
+                        <div class="align-step" data-val="0" onclick="setAlignment(0)">0</div>
+                        <div class="align-step" data-val="1" onclick="setAlignment(1)">+1</div>
+                        <div class="align-step" data-val="2" onclick="setAlignment(2)">+2</div>
+                        <div class="align-step" data-val="3" onclick="setAlignment(3)">+3</div>
+                        <div class="align-step" data-val="4" onclick="setAlignment(4)">+4</div>
+                        <div class="align-step" data-val="5" onclick="setAlignment(5)">+5</div>
                     </div>
                 </div>
             </div>

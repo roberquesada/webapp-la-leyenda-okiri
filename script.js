@@ -56,7 +56,8 @@ const defaultState = {
         height: "",
         weight: "",
         level: 1,
-        exp: 0
+        exp: 0,
+        alignment: 0
     },
     vitals: {
         hpCurrent: 0,
@@ -488,6 +489,12 @@ function updateAttr(attr, type, value) {
 
 
 function adjustStat(statId, delta) {
+    if (statId === 'hp-max' || statId === 'pp-max') {
+        if (delta > 0) {
+            const label = statId === 'hp-max' ? 'VIDA MÁXIMA' : 'PODER MÁXIMO';
+            if (!confirm(`¿Estás seguro de aumentar tu ${label} permanentemente?`)) return;
+        }
+    }
     if (statId === 'hp-current') {
         appState.vitals.hpCurrent += delta;
         if (appState.vitals.hpCurrent > appState.vitals.hpMax) appState.vitals.hpCurrent = appState.vitals.hpMax;
@@ -594,6 +601,23 @@ function updateEnemy(index, field, value) {
 }
 
 // --- DICE ROLLER ---
+function setAlignment(val) {
+    appState.general.alignment = parseInt(val);
+    saveState();
+    updateAlignmentUI();
+}
+
+function updateAlignmentUI() {
+    const val = appState.general.alignment || 0;
+    // Clear active classes
+    document.querySelectorAll('.align-step').forEach(el => {
+        el.classList.remove('active');
+        if (parseInt(el.dataset.val) === val) {
+            el.classList.add('active');
+        }
+    });
+}
+
 function openDiceModal() {
     document.getElementById('dice-modal').classList.add('active');
     // Reset state
@@ -747,15 +771,27 @@ function loadDataToUI() {
         'char-race': appState.general.race,
         'char-height': appState.general.height || "",
         'char-weight': appState.general.weight || "",
-        'char-level': appState.general.level,
-        'char-exp': appState.general.exp,
-        'notes': appState.notes
+        'char-level': appState.general.level || 1,
+        'char-exp': appState.general.exp || 0
     };
 
-    for (const [id, val] of Object.entries(inputs)) {
+    for (const [id, value] of Object.entries(inputs)) {
         const el = document.getElementById(id);
-        if (el) el.value = val;
+        if (el) el.value = value;
     }
+
+    // Notes
+    const notesEl = document.getElementById('notes');
+    if (notesEl) notesEl.value = appState.notes || "";
+
+    updateAlignmentUI();
+
+    // Vitals
+    if (document.getElementById('hp-max-display')) document.getElementById('hp-max-display').textContent = appState.vitals.hpMax || 40;
+    if (document.getElementById('hp-current-display')) document.getElementById('hp-current-display').textContent = appState.vitals.hpCurrent;
+    if (document.getElementById('pp-max-display')) document.getElementById('pp-max-display').textContent = appState.vitals.ppMax || 10;
+    if (document.getElementById('pp-current-display')) document.getElementById('pp-current-display').textContent = appState.vitals.ppCurrent;
+
 
     // Equipment Load
     if (document.getElementById('equip-head')) document.getElementById('equip-head').value = appState.equipment.head || 'none';
