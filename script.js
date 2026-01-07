@@ -593,7 +593,97 @@ function updateEnemy(index, field, value) {
     saveState();
 }
 
-// --- CALCULATION LOGIC ---
+// --- DICE ROLLER ---
+function openDiceModal() {
+    document.getElementById('dice-modal').classList.add('active');
+    // Reset state
+    document.getElementById('dice-result').textContent = "?";
+    document.getElementById('dice-display-box').className = 'dice-box';
+    document.getElementById('dice-message').textContent = "";
+    document.getElementById('dice-breakdown').style.display = 'none';
+}
+
+function closeDiceModal() {
+    document.getElementById('dice-modal').classList.remove('active');
+}
+
+function rollD10() {
+    const elResult = document.getElementById('dice-result');
+    const elBox = document.getElementById('dice-display-box');
+    const elMsg = document.getElementById('dice-message');
+    const elBreakdown = document.getElementById('dice-breakdown');
+
+    // Reset before roll
+    elBox.className = 'dice-box';
+    elMsg.textContent = "Rodando...";
+    elBreakdown.style.display = 'none';
+
+    let cycles = 0;
+    const maxCycles = 15;
+
+    const interval = setInterval(() => {
+        elResult.textContent = Math.floor(Math.random() * 10) + 1;
+        cycles++;
+
+        if (cycles >= maxCycles) {
+            clearInterval(interval);
+            finalizeRoll();
+        }
+    }, 80);
+}
+
+function finalizeRoll() {
+    const roll = Math.floor(Math.random() * 10) + 1;
+    const elResult = document.getElementById('dice-result');
+    const elBox = document.getElementById('dice-display-box');
+    const elMsg = document.getElementById('dice-message');
+    const elBreakdown = document.getElementById('dice-breakdown');
+
+    elResult.textContent = roll;
+
+    if (roll === 1) {
+        // Critical Failure
+        elBox.classList.add('dice-crit-fail');
+        elMsg.textContent = "¡PIFIA! (Fallo Automático)";
+        elMsg.style.color = "var(--accent-red)";
+    } else if (roll === 10) {
+        // Critical Success
+        elBox.classList.add('dice-crit-success');
+        elMsg.textContent = "¡CRÍTICO! (Éxito Automático)";
+        elMsg.style.color = "var(--accent-gold)";
+    } else {
+        // Normal
+        elMsg.textContent = "Resultado Normal";
+        elMsg.style.color = "var(--text-secondary)";
+
+        // Show Breakdown
+        renderDiceBreakdown(roll);
+        elBreakdown.style.display = 'block';
+    }
+}
+
+function renderDiceBreakdown(roll) {
+    const list = document.getElementById('dice-attr-list');
+    list.innerHTML = '';
+
+    const attrs = ["FUE", "AGI", "DES", "INT", "VOL", "CON"];
+
+    attrs.forEach(key => {
+        const attrTotal = (appState.attributes[key].base || 0) + (appState.attributes[key].extra || 0);
+        const finalVal = roll + attrTotal;
+
+        const div = document.createElement('div');
+        div.style.fontSize = "0.9rem";
+        div.style.padding = "4px";
+        div.style.borderBottom = "1px solid var(--border-color)";
+        div.innerHTML = `
+            <span style="font-weight:bold; color:var(--text-secondary);">${key}:</span> 
+            <span style="font-weight:bold; color:var(--accent-gold); float:right;">${finalVal}</span>
+        `;
+        list.appendChild(div);
+    });
+}
+
 const weaponStats = {
     'sin_armas': { attr: 'CON', tc: 0, dmg: 1 },
     'cuchillo': { attr: 'AGI', tc: 2, dmg: 4 },

@@ -396,6 +396,61 @@ textarea:focus {
     width: 20px;
 }
 
+/* Dice Roller Styles */
+.dice-fab {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    color: var(--bg-primary);
+    border: none;
+    font-size: 1.8rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    z-index: 1500;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s;
+}
+
+.dice-fab:active {
+    transform: scale(0.95);
+}
+
+.dice-box {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto;
+    background: var(--bg-tertiary);
+    border: 2px solid var(--accent-gold);
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    font-weight: bold;
+    color: var(--text-primary);
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.dice-crit-success {
+    background: var(--accent-gold);
+    color: var(--bg-primary);
+    box-shadow: 0 0 20px var(--accent-gold);
+    border-color: #fff;
+}
+
+.dice-crit-fail {
+    background: var(--accent-red);
+    color: #fff;
+    box-shadow: 0 0 20px var(--accent-red);
+    border-color: #fff;
+}
+
 /* Modal Styles */
 .modal-overlay {
     display: none;

@@ -438,6 +438,40 @@
 
     </div>
 
+    <!-- Dice FAB -->
+    <button class="dice-fab" onclick="openDiceModal()">
+        <i class="fas fa-dice-d20"></i>
+    </button>
+
+    <!-- Dice Modal -->
+    <div id="dice-modal" class="modal-overlay">
+        <div class="modal-content" style="text-align:center;">
+            <h3 class="cinzel-font" style="margin-bottom:1rem;">Lanzar Dado</h3>
+
+            <div id="dice-display-box" class="dice-box">
+                <span id="dice-result">?</span>
+            </div>
+
+            <div id="dice-message" style="margin: 1rem 0; font-weight:bold; height:1.5rem;"></div>
+
+            <div id="dice-breakdown"
+                style="display:none; text-align:left; background:var(--bg-primary); padding:1rem; border-radius:8px;">
+                <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.5rem; text-align:center;">
+                    RESULTADOS CON ATRIBUTOS</div>
+                <div class="grid-2" id="dice-attr-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div class="flex-row" style="margin-top:1.5rem; justify-content:center; gap:1rem;">
+                <button class="btn-outline" style="width:auto;" onclick="closeDiceModal()">Cerrar</button>
+                <button class="btn-small"
+                    style="background:var(--accent-gold); color:var(--bg-primary); font-weight:bold; padding:0.8rem 2rem;"
+                    onclick="rollD10()">¡TIRAR!</button>
+            </div>
+        </div>
+    </div>
+
     <nav class="bottom-nav">
         <button class="nav-item active" onclick="switchTab('tab-character')">
             <i class="fas fa-user nav-icon"></i>
