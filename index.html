@@ -208,138 +208,178 @@
             </div>
         </section>
 
-        <!-- TAB 2: EQUIPO (Armadura, Armas) -->
+        <!-- TAB 2: EQUIPO -->
         <section id="tab-equipment" class="tab-content">
             <div class="card">
-                <h3>Localización (Armadura)</h3>
-                <div class="equipment-grid">
-                    <!-- Head -->
-                    <div class="equip-slot">
-                        <i class="fas fa-helmet-safety equip-icon"></i>
-                        <div class="equip-details">
-                            <label>Cabeza (6+)</label>
-                            <select id="equip-head" onchange="updateEquip('head', this.value)">
-                                <option value="none">Nada</option>
-                                <option value="casco_ligero">Casco Ligero (-1 Daño)</option>
-                                <option value="yelmo">Yelmo (-2 Daño, -1 INT)</option>
+                <h3 class="card-title">Atuendo y Armadura</h3>
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem; font-style:italic;">
+                    Marca la casilla para equipar el objeto y aplicar sus bonificadores.
+                </p>
+
+                <!-- Head -->
+                <div class="equipment-row">
+                    <label class="stat-label">Cabeza</label>
+                    <div class="flex-row">
+                        <input type="checkbox" id="equip-head-check" onchange="toggleEquip('head')">
+                        <input type="text" id="equip-head-name" placeholder="Ej: Yelmo de hierro"
+                            onchange="updateEquipData('head', 'name', this.value)">
+                    </div>
+                    <div class="flex-row small-gap" style="margin-top:0.3rem;">
+                        <select id="equip-head-attr" class="small-select"
+                            onchange="updateEquipData('head', 'bonusAttr', this.value)">
+                            <option value="">-</option>
+                            <option value="FUE">FUE</option>
+                            <option value="AGI">AGI</option>
+                            <option value="DES">DES</option>
+                            <option value="INT">INT</option>
+                            <option value="VOL">VOL</option>
+                            <option value="CON">CON</option>
+                        </select>
+                        <input type="number" id="equip-head-val" placeholder="+0" class="small-input"
+                            onchange="updateEquipData('head', 'bonusVal', this.value)">
+                    </div>
+                </div>
+
+                <!-- Torso -->
+                <div class="equipment-row">
+                    <label class="stat-label">Tronco</label>
+                    <div class="flex-row">
+                        <input type="checkbox" id="equip-torso-check" onchange="toggleEquip('torso')">
+                        <input type="text" id="equip-torso-name" placeholder="Ej: Armadura de cuero"
+                            onchange="updateEquipData('torso', 'name', this.value)">
+                    </div>
+                    <div class="flex-row small-gap" style="margin-top:0.3rem;">
+                        <select id="equip-torso-attr" class="small-select"
+                            onchange="updateEquipData('torso', 'bonusAttr', this.value)">
+                            <option value="">-</option>
+                            <option value="FUE">FUE</option>
+                            <option value="AGI">AGI</option>
+                            <option value="DES">DES</option>
+                            <option value="INT">INT</option>
+                            <option value="VOL">VOL</option>
+                            <option value="CON">CON</option>
+                        </select>
+                        <input type="number" id="equip-torso-val" placeholder="+0" class="small-input"
+                            onchange="updateEquipData('torso', 'bonusVal', this.value)">
+                    </div>
+                </div>
+
+                <!-- Legs -->
+                <div class="equipment-row">
+                    <label class="stat-label">Piernas</label>
+                    <div class="flex-row">
+                        <input type="checkbox" id="equip-legs-check" onchange="toggleEquip('legs')">
+                        <input type="text" id="equip-legs-name" placeholder="Ej: Grebas metálicas"
+                            onchange="updateEquipData('legs', 'name', this.value)">
+                    </div>
+                    <div class="flex-row small-gap" style="margin-top:0.3rem;">
+                        <select id="equip-legs-attr" class="small-select"
+                            onchange="updateEquipData('legs', 'bonusAttr', this.value)">
+                            <option value="">-</option>
+                            <option value="FUE">FUE</option>
+                            <option value="AGI">AGI</option>
+                            <option value="DES">DES</option>
+                            <option value="INT">INT</option>
+                            <option value="VOL">VOL</option>
+                            <option value="CON">CON</option>
+                        </select>
+                        <input type="number" id="equip-legs-val" placeholder="+0" class="small-input"
+                            onchange="updateEquipData('legs', 'bonusVal', this.value)">
+                    </div>
+                </div>
+
+                <!-- Hands -->
+                <div class="equipment-row">
+                    <label class="stat-label">Manos (Guantes/Brazales)</label>
+                    <div class="flex-row">
+                        <input type="checkbox" id="equip-hands-check" onchange="toggleEquip('hands')">
+                        <input type="text" id="equip-hands-name" placeholder="Ej: Brazales de cuero"
+                            onchange="updateEquipData('hands', 'name', this.value)">
+                    </div>
+                    <div class="flex-row small-gap" style="margin-top:0.3rem;">
+                        <select id="equip-hands-attr" class="small-select"
+                            onchange="updateEquipData('hands', 'bonusAttr', this.value)">
+                            <option value="">-</option>
+                            <option value="FUE">FUE</option>
+                            <option value="AGI">AGI</option>
+                            <option value="DES">DES</option>
+                            <option value="INT">INT</option>
+                            <option value="VOL">VOL</option>
+                            <option value="CON">CON</option>
+                        </select>
+                        <input type="number" id="equip-hands-val" placeholder="+0" class="small-input"
+                            onchange="updateEquipData('hands', 'bonusVal', this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Armas</h3>
+
+                <div style="margin-bottom: 1rem; text-align: center;">
+                    <label style="margin-right: 1rem;">
+                        <input type="radio" name="weapon-mode" value="1h" checked onchange="toggleWeaponMode('1h')"> Una
+                        Mano / Dual
+                    </label>
+                    <label>
+                        <input type="radio" name="weapon-mode" value="2h" onchange="toggleWeaponMode('2h')"> A Dos Manos
+                    </label>
+                </div>
+
+                <!-- 1H Section -->
+                <div id="weapon-1h-section">
+                    <div class="equipment-row">
+                        <label id="lbl-main-hand" class="stat-label">Mano Dominante</label>
+                        <input type="text" id="equip-main-name" placeholder="Nombre Arma"
+                            onchange="updateWeaponData('mainHand', 'name', this.value)">
+                        <div class="flex-row small-gap" style="margin-top:0.5rem">
+                            <input type="number" id="equip-main-dmg" placeholder="Daño (ej: 4)" class="small-input"
+                                style="flex:1" onchange="updateWeaponData('mainHand', 'dmg', this.value)">
+                            <select id="equip-main-attr" class="small-select" style="flex:1"
+                                onchange="updateWeaponData('mainHand', 'attr', this.value)">
+                                <option value="FUE">FUE</option>
+                                <option value="AGI">AGI</option>
+                                <option value="DES">DES</option>
+                                <option value="CON">CON</option>
                             </select>
                         </div>
                     </div>
-                    <!-- Torso -->
-                    <div class="equip-slot">
-                        <i class="fas fa-vest equip-icon"></i>
-                        <div class="equip-details">
-                            <label>Torso (3-5)</label>
-                            <select id="equip-torso" onchange="updateEquip('torso', this.value)">
-                                <option value="none">Nada</option>
-                                <option value="armadura_ligera">Armadura Ligera (-1 Daño)</option>
-                                <option value="armadura_media">Armadura Media (-2 Daño, -1 AGI)</option>
-                                <option value="armadura_pesada">Armadura Pesada (-3 Daño, -2 AGI)</option>
+
+                    <div class="equipment-row">
+                        <label id="lbl-off-hand" class="stat-label">Mano No Dominante (Escudo/Objeto)</label>
+                        <div class="flex-row">
+                            <input type="checkbox" id="equip-off-check" onchange="toggleOffHand()">
+                            <input type="text" id="equip-off-name" placeholder="Ej: Escudo ligero"
+                                onchange="updateWeaponData('offHand', 'name', this.value)">
+                            <input type="number" id="equip-off-val" placeholder="+TC" class="small-input"
+                                style="width:60px; margin-left:0.5rem;"
+                                onchange="updateWeaponData('offHand', 'bonusVal', this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2H Section -->
+                <div id="weapon-2h-section" style="display:none;">
+                    <div class="equipment-row">
+                        <label class="stat-label">Ambas Manos</label>
+                        <input type="text" id="equip-2h-name" placeholder="Nombre Arma A Dos Manos"
+                            onchange="updateWeaponData('twoHand', 'name', this.value)">
+                        <div class="flex-row small-gap" style="margin-top:0.5rem">
+                            <input type="number" id="equip-2h-dmg" placeholder="Daño (ej: 6)" class="small-input"
+                                style="flex:1" onchange="updateWeaponData('twoHand', 'dmg', this.value)">
+                            <select id="equip-2h-attr" class="small-select" style="flex:1"
+                                onchange="updateWeaponData('twoHand', 'attr', this.value)">
+                                <option value="FUE">FUE</option>
+                                <option value="AGI" selected>AGI</option>
+                                <option value="DES">DES</option>
                             </select>
-                        </div>
-                    </div>
-                    <!-- Legs -->
-                    <div class="equip-slot">
-                        <i class="fas fa-socks equip-icon"></i>
-                        <!-- Socks allows nice visualization for legs/greaves metaphor if needed, but keeping generic or using simpler -->
-                        <div class="equip-details">
-                            <label>Piernas (2)</label>
-                            <div class="flex-row">
-                                <label><input type="checkbox" id="equip-legs"
-                                        onchange="updateEquip('legs', this.checked)"> Grebas (-1 Daño)</label>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Hands -->
-                    <div class="equip-slot">
-                        <i class="fas fa-hands equip-icon"></i>
-                        <div class="equip-details">
-                            <label>Manos (1)</label>
-                            <div class="flex-row">
-                                <label><input type="checkbox" id="equip-hands"
-                                        onchange="updateEquip('hands', this.checked)"> Brazales (-1 Daño)</label>
-                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="card">
-                <h3>Armas</h3>
-                <div class="tab-subnav">
-                    <button class="subnav-btn active" onclick="showWeaponTab('dominant')">Mano Dominante</button>
-                    <button class="subnav-btn" onclick="showWeaponTab('twohand')">Dos Manos</button>
-                    <button class="subnav-btn" onclick="showWeaponTab('offhand')">Mano No Dom.</button>
-                </div>
-
-                <div id="weapon-dominant" class="weapon-section active">
-                    <p class="hint-text">Elige una:</p>
-                    <div class="weapon-option">
-                        <input type="radio" name="weapon-main" value="sin_armas" id="w-none" checked
-                            onchange="updateWeapon('main', this.value)">
-                        <label for="w-none">Sin Armas (CON; TC+0; Daño +1)</label>
-                    </div>
-                    <div class="weapon-option">
-                        <input type="radio" name="weapon-main" value="cuchillo" id="w-knife"
-                            onchange="updateWeapon('main', this.value)">
-                        <label for="w-knife">Cuchillo (AGI; TC+2; Daño +4)</label>
-                    </div>
-                    <div class="weapon-option">
-                        <input type="radio" name="weapon-main" value="daga" id="w-dagger"
-                            onchange="updateWeapon('main', this.value)">
-                        <label for="w-dagger">Daga (AGI; TC+3; Daño +4)</label>
-                    </div>
-                    <div class="weapon-option">
-                        <input type="radio" name="weapon-main" value="espada_corta" id="w-shortsword"
-                            onchange="updateWeapon('main', this.value)">
-                        <label for="w-shortsword">Espada Corta / Maza (DES; TC+3; Daño +5)</label>
-                    </div>
-                    <div class="weapon-option">
-                        <input type="radio" name="weapon-main" value="espada" id="w-sword"
-                            onchange="updateWeapon('main', this.value)">
-                        <label for="w-sword">Espada / Cimitarra (DES; TC+3; Daño +6)</label>
-                    </div>
-                    <div class="weapon-option">
-                        <input type="radio" name="weapon-main" value="hacha" id="w-axe"
-                            onchange="updateWeapon('main', this.value)">
-                        <label for="w-axe">Hacha (DES; TC+2; Daño +6)</label>
-                    </div>
-                </div>
-
-                <div id="weapon-twohand" class="weapon-section">
-                    <div class="weapon-option">
-                        <input type="radio" name="weapon-main" value="espadon" id="w-greatsword"
-                            onchange="updateWeapon('main', this.value)">
-                        <label for="w-greatsword">Espadón (FUE; TC+2; Daño +8)</label>
-                    </div>
-                    <div class="weapon-option">
-                        <input type="radio" name="weapon-main" value="hacha_doble" id="w-greataxe"
-                            onchange="updateWeapon('main', this.value)">
-                        <label for="w-greataxe">Hacha Doble Filo (FUE; TC+2; Daño +8)</label>
-                    </div>
-                </div>
-
-                <div id="weapon-offhand" class="weapon-section">
-                    <p class="hint-text">Opcional:</p>
-                    <div class="weapon-option">
-                        <input type="checkbox" id="w-shield-light"
-                            onchange="updateWeapon('offhand_light', this.checked)">
-                        <label for="w-shield-light">Escudo Ligero (TC -1; Localiz -2)</label>
-                    </div>
-                    <div class="weapon-option">
-                        <input type="checkbox" id="w-shield-heavy"
-                            onchange="updateWeapon('offhand_heavy', this.checked)">
-                        <label for="w-shield-heavy">Escudo Pesado (TC -2; Localiz -3)</label>
-                    </div>
-                    <div class="weapon-option">
-                        <input type="checkbox" id="w-torch" onchange="updateWeapon('torch', this.checked)">
-                        <label for="w-torch">Antorcha</label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>Mochila (Máx 12)</h3>
+                <h3 class="card-title">Mochila (Máx 8)</h3>
                 <div id="backpack-container" class="grid-1">
                     <!-- Populated by JS -->
                 </div>
@@ -349,6 +389,11 @@
                         <input type="number" id="inventory-coins" style="width: 100px; text-align: right;" value="0"
                             onchange="updateCoins(this.value)">
                     </div>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <label class="stat-label">Baúl / Cofre</label>
+                    <textarea id="storage-chest" rows="3" placeholder="Objetos guardados en casa..."
+                        style="width:100%;"></textarea>
                 </div>
             </div>
         </section>
@@ -478,19 +523,18 @@
                     <!-- Populated by JS -->
                 </div>
             </div>
-
-            <div class="flex-row" style="margin-top:1.5rem; justify-content:center; gap:1rem;">
-                <button class="btn-outline" style="width:auto;" onclick="closeDiceModal()">Cerrar</button>
-                <button class="btn-small"
-                    style="background:var(--accent-gold); color:var(--bg-primary); font-weight:bold; padding:0.8rem 2rem;"
-                    onclick="rollD10()">¡TIRAR!</button>
-            </div>
+            <div class="flex-row" style="margin-top:1.5rem; justify-content:center; gap:1rem;"></div>
+            <button class="btn-outline" style="width:auto;" onclick="closeDiceModal()">Cerrar</button>
+            <button class="btn-small"
+                style="background:var(--accent-gold); color:var(--bg-primary); font-weight:bold; padding:0.8rem 2rem;"
+                onclick="rollD10()">¡TIRAR!</button>
         </div>
+    </div>
     </div>
 
     <nav class="bottom-nav">
         <button class="nav-item active" onclick="switchTab('tab-character')">
-            <i class="fas fa-user nav-icon"></i>
+            <i class="fas fa-user-shield nav-icon"></i>
             <span>Héroe</span>
         </button>
         <button class="nav-item" onclick="switchTab('tab-equipment')">
@@ -519,11 +563,26 @@
             <!-- STEP 1: RACE SELECTION -->
             <div id="step-race" class="wizard-step active">
                 <h2 style="text-align:center; margin-bottom:1rem; color:var(--accent-gold);">Nueva Partida</h2>
-                <p style="text-align:center; margin-bottom:1rem; color:var(--text-secondary);">Elige tu raza para
+                <p style="text-align:center; margin-bottom:1rem; color:var(--text-secondary);">Elige tu raza
+                    para
                     comenzar</p>
 
                 <div id="race-selection-container">
                     <!-- Populated by JS -->
+                </div>
+
+                <div
+                    style="margin-top: 1rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <label style="color:var(--accent-gold); display:block; margin-bottom:0.5rem;">Mano Dominante</label>
+                    <div class="flex-row" style="justify-content:center; gap:1.5rem;">
+                        <label class="radio-label" style="cursor:pointer;">
+                            <input type="radio" name="wiz-hand" value="right" checked onchange="selectWizHand('right')">
+                            Diestra
+                        </label>
+                        <label class="radio-label" style="cursor:pointer;">
+                            <input type="radio" name="wiz-hand" value="left" onchange="selectWizHand('left')"> Zurda
+                        </label>
+                    </div>
                 </div>
 
                 <div style="margin-top: 1.5rem; text-align: center;">
@@ -577,7 +636,8 @@
             <h3 id="info-title"
                 style="color:var(--accent-gold); border-bottom:1px solid var(--border-color); padding-bottom:0.5rem; margin-bottom:1rem;">
                 TITULO</h3>
-            <p id="info-desc" style="line-height:1.6; color:var(--text-primary); margin-bottom:1.5rem;">Descripción...
+            <p id="info-desc" style="line-height:1.6; color:var(--text-primary); margin-bottom:1.5rem;">
+                Descripción...
             </p>
             <div style="text-align: center;">
                 <button class="btn-small" onclick="closeInfoModal()" style="min-width: 100px;">Cerrar</button>

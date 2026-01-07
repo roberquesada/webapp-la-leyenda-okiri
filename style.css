@@ -615,3 +615,46 @@ textarea:focus {
     transform: scale(1.1);
     opacity: 1;
 }
+
+/* Equipment Tab Styles */
+.equipment-row {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.small-select {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.3rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.small-input {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.3rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    width: 50px;
+    text-align: center;
+}
+
+.small-gap {
+    gap: 0.5rem;
+}
+
+/* Checkbox alignment */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--accent-gold);
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-right: 0.5rem;
+    cursor: pointer;
+}

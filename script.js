@@ -57,7 +57,19 @@ const defaultState = {
         weight: "",
         level: 1,
         exp: 0,
-        alignment: 0
+        alignment: 0,
+        dominantHand: "right" // 'right' or 'left'
+    },
+    equipment: {
+        head: { name: "", active: false, bonusAttr: "", bonusVal: 0 },
+        torso: { name: "", active: false, bonusAttr: "", bonusVal: 0 },
+        legs: { name: "", active: false, bonusAttr: "", bonusVal: 0 },
+        hands: { name: "", active: false, bonusAttr: "", bonusVal: 0 }, // Brazales/Guantes
+        // Weapons
+        isTwoHanded: false,
+        mainHand: { name: "Sin armas", type: "weapon", dmg: 1, attr: "CON", tc: 0 },
+        offHand: { name: "", type: "shield", active: false, bonusVal: 0 }, // Shield usually gives defense (TC) or nothing
+        twoHand: { name: "", type: "weapon", dmg: 0, attr: "FUE", tc: 0 }
     },
     vitals: {
         hpCurrent: 0,
@@ -72,18 +84,6 @@ const defaultState = {
         INT: { base: -2, extra: 0 },
         VOL: { base: -2, extra: 0 },
         CON: { base: -2, extra: 0 }
-    },
-    equipment: {
-        head: 'none',
-        torso: 'none',
-        legs: false,
-        hands: false
-    },
-    weapons: {
-        main: 'sin_armas',
-        offhand_light: false,
-        offhand_heavy: false,
-        torch: false
     },
     spells: [],
     enemies: [],
@@ -146,7 +146,6 @@ function toggleGameActions(hasGame) {
     }
 }
 
-
 // --- CHARACTER CREATION WIZARD (2-STEP) ---
 const ATTR_DESCRIPTIONS = {
     "FUE": "Se utiliza en la tiradas relacionadas con poner a prueba tu capacidad muscular: levantar objetos pesados, empujar, romper puertas, placar, etc. También se usa para calcular el daño de las armas 'pesadas'.",
@@ -160,6 +159,11 @@ const ATTR_DESCRIPTIONS = {
 let wizRaceId = null;
 let wizPoints = 0;
 let wizAttrs = {};
+let wizHand = "right"; // Default
+
+function selectWizHand(hand) {
+    wizHand = hand;
+}
 
 function startNewGame() {
     if (appState.general.race) return; // Safety
@@ -358,7 +362,10 @@ function finishCreation() {
     // Commit State
     appState.general.race = race.name;
     appState.general.height = race.height;
+    appState.general.race = race.name;
+    appState.general.height = race.height;
     appState.general.weight = race.weight;
+    appState.general.dominantHand = wizHand;
 
     appState.vitals.hpMax = race.hp;
     appState.vitals.hpCurrent = race.hp;
@@ -485,40 +492,74 @@ function showWeaponTab(type) {
 
 
 // --- HELPER FOR STATS ---
-// Rendering main Attr grid on Hero tab
-// Rendering main Attr grid on Hero tab
 function renderAttributes() {
-    // Only updates values now, structure is static in HTML
     const keys = ["FUE", "AGI", "DES", "INT", "VOL", "CON"];
 
     keys.forEach(key => {
-        const attr = appState.attributes[key];
-        const total = (attr.base || 0) + (attr.extra || 0);
-
+        // Base is what is shown in the text (from Wiz or race default)
         const elBase = document.getElementById(`attr-base-${key}`);
         const elExtra = document.getElementById(`attr-extra-${key}`);
         const elTotal = document.getElementById(`attr-total-${key}`);
 
-        if (elBase) elBase.textContent = attr.base;
-        if (elExtra) elExtra.value = attr.extra;
+        let base = 0;
+        let extra = 0;
+
+        if (elBase) base = parseInt(elBase.textContent) || 0;
+        if (elExtra) extra = parseInt(elExtra.value) || 0;
+
+        let equip = 0;
+        if (appState.equipment) {
+            ['head', 'torso', 'legs', 'hands'].forEach(slot => {
+                const item = appState.equipment[slot];
+                if (item && item.active && item.bonusAttr === key) {
+                    equip += parseInt(item.bonusVal) || 0;
+                }
+            });
+        }
+
+        const total = base + extra + equip;
+
         if (elTotal) {
             elTotal.textContent = total > 0 ? '+' + total : total;
-            // Color logic for total
-            if (total > 0) elTotal.style.color = 'var(--accent-gold)';
-            else if (total < 0) elTotal.style.color = 'var(--accent-red)';
-            else elTotal.style.color = 'var(--text-secondary)';
+
+            // Visual feedback
+            if (equip !== 0) {
+                elTotal.style.color = 'var(--accent-gold)';
+                elTotal.title = `Base: ${base}, Extra: ${extra}, Equipo: ${equip}`;
+            } else {
+                if (total !== base + extra) elTotal.style.color = 'var(--accent-gold)';
+                else if (total < 0) elTotal.style.color = 'var(--accent-red)';
+                else elTotal.style.color = 'var(--text-secondary)';
+                elTotal.title = '';
+            }
         }
     });
-}
 
-
-function updateAttr(attr, type, value) {
-    appState.attributes[attr][type] = parseInt(value) || 0;
-    saveState();
-    renderAttributes(); // Re-render to update Totals
     updateDerivedStats();
 }
 
+function updateAttr(attr, type, value) {
+    // We don't have appState.attributes anymore in the defaultState?
+    // Wait, defaultState (step 490) DOES NOT have attributes object.
+    // The previous code (step 500) tried to access appState.attributes[attr][type].
+    // This would CRASH if attributes object doesn't exist.
+    // Since we are using HTML inputs for 'Extra', we don't strictly need to store it in appState if we don't want to.
+    // BUT we need persistence!
+    // We should probably add 'attributes' to appState or store 'extra' values somewhere.
+    // 'appState.general' has level, race, etc.
+    // Let's add 'attributes' to appState to be safe, or just utilize the fact that we have inputs?
+    // If we rely on inputs, we must save them.
+    // Let's check `loadDataToUI` - it loaded 'inputs' map.
+    // It did NOT load attr extras.
+
+    // I should create appState.attributes to store these extras.
+    if (!appState.attributes) appState.attributes = {};
+    if (!appState.attributes[attr]) appState.attributes[attr] = { base: 0, extra: 0 };
+
+    appState.attributes[attr][type] = parseInt(value) || 0;
+    saveState();
+    renderAttributes();
+}
 
 function adjustStat(statId, delta) {
     if (statId === 'hp-max' || statId === 'pp-max') {
@@ -529,26 +570,24 @@ function adjustStat(statId, delta) {
     }
     if (statId === 'hp-current') {
         appState.vitals.hpCurrent += delta;
-        if (appState.vitals.hpCurrent > appState.vitals.hpMax) appState.vitals.hpCurrent = appState.vitals.hpMax;
-        if (appState.vitals.hpCurrent < 0) appState.vitals.hpCurrent = 0;
-
     } else if (statId === 'hp-max') {
         appState.vitals.hpMax += delta;
-        if (appState.vitals.hpMax > HP_LIMIT) appState.vitals.hpMax = HP_LIMIT;
-        if (appState.vitals.hpMax < 1) appState.vitals.hpMax = 1;
-        if (appState.vitals.hpCurrent > appState.vitals.hpMax) appState.vitals.hpCurrent = appState.vitals.hpMax;
-
     } else if (statId === 'pp-current') {
         appState.vitals.ppCurrent += delta;
-        if (appState.vitals.ppCurrent > appState.vitals.ppMax) appState.vitals.ppCurrent = appState.vitals.ppMax;
-        if (appState.vitals.ppCurrent < 0) appState.vitals.ppCurrent = 0;
-
     } else if (statId === 'pp-max') {
         appState.vitals.ppMax += delta;
-        if (appState.vitals.ppMax > PP_LIMIT) appState.vitals.ppMax = PP_LIMIT;
-        if (appState.vitals.ppMax < 0) appState.vitals.ppMax = 0;
-        if (appState.vitals.ppCurrent > appState.vitals.ppMax) appState.vitals.ppCurrent = appState.vitals.ppMax;
     }
+
+    // Fix standard bound checks
+    if (appState.vitals.hpCurrent > appState.vitals.hpMax) appState.vitals.hpCurrent = appState.vitals.hpMax;
+    if (appState.vitals.hpCurrent < 0) appState.vitals.hpCurrent = 0;
+    if (appState.vitals.hpMax > HP_LIMIT) appState.vitals.hpMax = HP_LIMIT;
+    if (appState.vitals.hpMax < 1) appState.vitals.hpMax = 1;
+
+    if (appState.vitals.ppCurrent > appState.vitals.ppMax) appState.vitals.ppCurrent = appState.vitals.ppMax;
+    if (appState.vitals.ppCurrent < 0) appState.vitals.ppCurrent = 0;
+    if (appState.vitals.ppMax > PP_LIMIT) appState.vitals.ppMax = PP_LIMIT;
+    if (appState.vitals.ppMax < 0) appState.vitals.ppMax = 0;
 
     saveState();
     updateDerivedStats();
@@ -757,7 +796,7 @@ function getAttrValue(attrName) {
 }
 
 function updateDerivedStats() {
-    // Basic Vitals UI - Update numbers only
+    // Basic Vitals UI
     const elHpCur = document.getElementById('hp-current-display');
     const elHpMax = document.getElementById('hp-max-display');
     const elPpCur = document.getElementById('pp-current-display');
@@ -770,18 +809,31 @@ function updateDerivedStats() {
     if (elPpMax) elPpMax.textContent = appState.vitals.ppMax;
 
     // Combat Stats Calc
-    const weaponKey = appState.weapons.main || 'sin_armas';
-    const weapon = weaponStats[weaponKey] || weaponStats['sin_armas'];
+    if (!appState.equipment) return; // Safety
 
-    const attrVal = getAttrValue(weapon.attr);
+    let weapon = null;
+    let is2H = appState.equipment.isTwoHanded;
+
+    if (is2H) {
+        weapon = appState.equipment.twoHand;
+    } else {
+        weapon = appState.equipment.mainHand;
+    }
+
+    const wAttr = weapon.attr || 'CON';
+    const wDmg = parseInt(weapon.dmg) || 0;
+
+    const attrVal = getAttrValue(wAttr);
     const fueVal = getAttrValue('FUE');
 
-    let tc = attrVal + weapon.tc;
-    let dmg = fueVal + weapon.dmg;
+    let tc = attrVal;
+    let dmg = fueVal + wDmg;
 
-    // Shield modifiers
-    if (appState.weapons.offhand_light) { tc -= 1; }
-    if (appState.weapons.offhand_heavy) { tc -= 2; }
+    // Offhand / Shield
+    if (!is2H && appState.equipment.offHand && appState.equipment.offHand.active) {
+        const shieldBonus = parseInt(appState.equipment.offHand.bonusVal) || 0;
+        tc += shieldBonus;
+    }
 
     // UI Update
     const elTc = document.getElementById('combat-tc');
@@ -790,16 +842,176 @@ function updateDerivedStats() {
 
     if (elTc) elTc.textContent = tc;
     if (elDmg) elDmg.textContent = dmg;
-    if (elTcDet) elTcDet.textContent = `Atrib (${weapon.attr}) + Arma (${weapon.tc})`;
+    if (elTcDet) elTcDet.textContent = `Atrib (${wAttr}) ${!is2H && appState.equipment.offHand.active ? '+ Escudo/Obj' : ''}`;
 }
 
 
 
 
+// --- EQUIPMENT LOGIC ---
+function renderEquipment() {
+    if (!appState.equipment) return;
+
+    // Render Body Slots
+    ['head', 'torso', 'legs', 'hands'].forEach(slot => {
+        const item = appState.equipment[slot];
+        if (item) {
+            const elCheck = document.getElementById(`equip-${slot}-check`);
+            const elName = document.getElementById(`equip-${slot}-name`);
+            const elAttr = document.getElementById(`equip-${slot}-attr`);
+            const elVal = document.getElementById(`equip-${slot}-val`);
+
+            if (elCheck) elCheck.checked = item.active;
+            if (elName) elName.value = item.name;
+            if (elAttr) elAttr.value = item.bonusAttr;
+            if (elVal) elVal.value = item.bonusVal;
+        }
+    });
+
+    // Render Weapons
+    const is2H = appState.equipment.isTwoHanded;
+    const modeRadios = document.getElementsByName('weapon-mode');
+    if (modeRadios.length > 0) {
+        if (is2H) {
+            modeRadios[1].checked = true; // 2H
+            toggleWeaponMode('2h', false);
+        } else {
+            modeRadios[0].checked = true; // 1H
+            toggleWeaponMode('1h', false);
+        }
+    }
+
+    // Dynamic Labels based on Dominant Hand
+    const domHand = appState.general.dominantHand || 'right';
+    const mainLabel = domHand === 'right' ? 'Mano Derecha (Dominante)' : 'Mano Izquierda (Dominante)';
+    const offLabel = domHand === 'right' ? 'Mano Izquierda (No Dom.)' : 'Mano Derecha (No Dom.)';
+
+    // Update labels in HTML if possible (we need to target the labels specifically)
+    // In index.html, the labels are static: <label class="stat-label">Mano Dominante</label>
+    // We should give them IDs or update them by traversing.
+    // Let's assume we can find them or we should have added IDs.
+    // Index.html: <label class="stat-label">Mano Dominante</label> ...
+    // Better to update index.html to have IDs for these labels first?
+    // Or we can just grab them here.
+    const mainHandLabelEl = document.getElementById('lbl-main-hand');
+    if (mainHandLabelEl) mainHandLabelEl.textContent = mainLabel;
+
+    const offHandLabelEl = document.getElementById('lbl-off-hand');
+    if (offHandLabelEl) offHandLabelEl.textContent = offLabel;
+
+    // 1H Data
+    if (appState.equipment.mainHand) {
+        if (document.getElementById('equip-main-name')) document.getElementById('equip-main-name').value = appState.equipment.mainHand.name;
+        if (document.getElementById('equip-main-dmg')) document.getElementById('equip-main-dmg').value = appState.equipment.mainHand.dmg;
+        if (document.getElementById('equip-main-attr')) document.getElementById('equip-main-attr').value = appState.equipment.mainHand.attr;
+    }
+
+    if (appState.equipment.offHand) {
+        if (document.getElementById('equip-off-check')) document.getElementById('equip-off-check').checked = appState.equipment.offHand.active;
+        if (document.getElementById('equip-off-name')) document.getElementById('equip-off-name').value = appState.equipment.offHand.name;
+        if (document.getElementById('equip-off-val')) document.getElementById('equip-off-val').value = appState.equipment.offHand.bonusVal;
+    }
+
+    // 2H Data
+    if (appState.equipment.twoHand) {
+        if (document.getElementById('equip-2h-name')) document.getElementById('equip-2h-name').value = appState.equipment.twoHand.name;
+        if (document.getElementById('equip-2h-dmg')) document.getElementById('equip-2h-dmg').value = appState.equipment.twoHand.dmg;
+        if (document.getElementById('equip-2h-attr')) document.getElementById('equip-2h-attr').value = appState.equipment.twoHand.attr;
+    }
+
+    // Backpack
+    renderBackpack();
+}
+
+function renderBackpack() {
+    const backpackContainer = document.getElementById('backpack-container');
+    if (!backpackContainer) return;
+
+    backpackContainer.innerHTML = '';
+
+    // Resize backpack to 8 if needed
+    if (!appState.backpack) appState.backpack = new Array(8).fill("");
+    if (appState.backpack.length !== 8) {
+        const newPack = new Array(8).fill("");
+        const limit = Math.min(appState.backpack.length, 8);
+        for (let i = 0; i < limit; i++) newPack[i] = appState.backpack[i] || "";
+        appState.backpack = newPack;
+    }
+
+    appState.backpack.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.style.marginBottom = '0.5rem';
+        div.innerHTML = `
+            <input type="text" placeholder="Objeto ${index + 1}" value="${item}" 
+                onchange="updateBackpack(${index}, this.value)"
+                style="width:100%; padding:0.5rem; background:var(--bg-tertiary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:4px;">
+        `;
+        backpackContainer.appendChild(div);
+    });
+}
+
+function updateBackpack(index, value) {
+    appState.backpack[index] = value;
+    saveState();
+}
+
+function updateEquipData(slot, field, value) {
+    appState.equipment[slot][field] = value;
+    // Re-calc stats if modifiers change
+    if (field === 'bonusAttr' || field === 'bonusVal' || field === 'active') {
+        if (appState.equipment[slot].active || field === 'active') {
+            renderAttributes();
+        }
+    }
+    saveState();
+}
+
+function toggleEquip(slot) {
+    appState.equipment[slot].active = !appState.equipment[slot].active;
+    renderAttributes();
+    saveState();
+}
+
+function toggleWeaponMode(mode, save = true) {
+    const s1h = document.getElementById('weapon-1h-section');
+    const s2h = document.getElementById('weapon-2h-section');
+
+    if (mode === '2h') {
+        if (s1h) s1h.style.display = 'none';
+        if (s2h) s2h.style.display = 'block';
+        if (save) appState.equipment.isTwoHanded = true;
+    } else {
+        if (s1h) s1h.style.display = 'block';
+        if (s2h) s2h.style.display = 'none';
+        if (save) appState.equipment.isTwoHanded = false;
+    }
+
+    if (save) {
+        saveState();
+        updateDerivedStats();
+    }
+}
+
+function updateWeaponData(hand, field, value) {
+    appState.equipment[hand][field] = value;
+    saveState();
+    updateDerivedStats();
+}
+
+function toggleOffHand() {
+    appState.equipment.offHand.active = !appState.equipment.offHand.active;
+    saveState();
+    updateDerivedStats();
+}
+
+function updateCoins(val) {
+    appState.coins = parseInt(val) || 0;
+    saveState();
+}
+
 function loadDataToUI() {
     // General
     const inputs = {
-
         'char-race': appState.general.race,
         'char-height': appState.general.height || "",
         'char-weight': appState.general.weight || "",
@@ -816,7 +1028,15 @@ function loadDataToUI() {
     const notesEl = document.getElementById('notes');
     if (notesEl) notesEl.value = appState.notes || "";
 
+    // Chest
+    const chestEl = document.getElementById('storage-chest');
+    if (chestEl) chestEl.value = appState.chest || "";
+
+    // Coins
+    if (document.getElementById('inventory-coins')) document.getElementById('inventory-coins').value = appState.coins || 0;
+
     updateAlignmentUI();
+    renderEquipment(); // This handles all equipment/weapons/backpack logic
 
     // Vitals
     if (document.getElementById('hp-max-display')) document.getElementById('hp-max-display').textContent = appState.vitals.hpMax || 40;
@@ -824,58 +1044,24 @@ function loadDataToUI() {
     if (document.getElementById('pp-max-display')) document.getElementById('pp-max-display').textContent = appState.vitals.ppMax || 10;
     if (document.getElementById('pp-current-display')) document.getElementById('pp-current-display').textContent = appState.vitals.ppCurrent;
 
+    if (document.getElementById('pp-current-display')) document.getElementById('pp-current-display').textContent = appState.vitals.ppCurrent;
 
-    // Equipment Load
-    if (document.getElementById('equip-head')) document.getElementById('equip-head').value = appState.equipment.head || 'none';
-    if (document.getElementById('equip-torso')) document.getElementById('equip-torso').value = appState.equipment.torso || 'none';
-    if (document.getElementById('equip-legs')) document.getElementById('equip-legs').checked = appState.equipment.legs;
-    if (document.getElementById('equip-hands')) document.getElementById('equip-hands').checked = appState.equipment.hands;
+    // Attributes Load
+    if (appState.attributes) {
+        Object.keys(appState.attributes).forEach(key => {
+            const data = appState.attributes[key];
+            const elBase = document.getElementById(`attr-base-${key}`);
+            const elExtra = document.getElementById(`attr-extra-${key}`);
 
-    // Weapons Load (Radio)
-    const wVal = appState.weapons.main || 'sin_armas';
-    const radio = document.querySelector(`input[name="weapon-main"][value="${wVal}"]`);
-    if (radio) radio.checked = true;
-
-    if (document.getElementById('w-shield-light')) document.getElementById('w-shield-light').checked = appState.weapons.offhand_light;
-    if (document.getElementById('w-shield-heavy')) document.getElementById('w-shield-heavy').checked = appState.weapons.offhand_heavy;
-    if (document.getElementById('w-torch')) document.getElementById('w-torch').checked = appState.weapons.torch;
-
-    // Chest Load
-    if (document.getElementById('storage-chest')) document.getElementById('storage-chest').value = appState.chest || "";
-    if (document.getElementById('inventory-coins')) document.getElementById('inventory-coins').value = appState.coins || 0;
-
-    renderBackpack();
-    renderEGrid();
-
-}
-
-// --- BACKPACK ---
-function renderBackpack() {
-    const container = document.getElementById('backpack-container');
-    if (!container) return;
-    container.innerHTML = '';
-
-    if (!appState.backpack) appState.backpack = new Array(12).fill("");
-
-    for (let i = 0; i < 12; i++) {
-        const row = document.createElement('div');
-        row.className = 'backpack-item';
-        row.innerHTML = `
-            <span class="backpack-num">${i + 1}.</span>
-            <input type="text" value="${appState.backpack[i] || ''}" placeholder="Vacío" onchange="updateBackpack(${i}, this.value)">
-        `;
-        container.appendChild(row);
+            if (elBase) elBase.textContent = data.base;
+            if (elExtra) elExtra.value = data.extra;
+        });
     }
-}
 
-function updateBackpack(index, value) {
-    appState.backpack[index] = value;
-    saveState();
-}
-
-function updateCoins(val) {
-    appState.coins = parseInt(val) || 0;
-    saveState();
+    renderAttributes(); // Init attributes UI
+    renderSpells();
+    renderEnemies();
+    renderEGrid();
 }
 
 // --- E-GRID ---
