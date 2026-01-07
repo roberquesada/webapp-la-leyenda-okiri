@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoja de Personaje - La Leyenda</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1 class="cinzel-font">La Leyenda</h1>
+        <div id="character-summary" style="font-size: 0.9rem; color: var(--text-secondary);">
+            <span id="header-name">Sin Nombre</span> - Nvl <span id="header-level">1</span>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- TAP 1: PERSONAJE (General, Atributos, Vida) -->
+        <section id="tab-character" class="tab-content active">
+            <!-- General Info -->
+            <div class="card">
+                <h3 class="card-title">General</h3>
+                <div class="grid-2">
+                    <div>
+                        <label class="stat-label">Nombre</label>
+                        <input type="text" id="char-name" placeholder="Nombre">
+                    </div>
+                    <div>
+                        <label class="stat-label">Raza</label>
+                        <input type="text" id="char-race" placeholder="Raza" disabled>
+                    </div>
+                </div>
+                <!-- New Height/Weight Row -->
+                <div class="grid-2" style="margin-top: 0.5rem;">
+                    <div>
+                        <label class="stat-label">Altura (m)</label>
+                        <input type="text" id="char-height" placeholder="1.70" disabled>
+                    </div>
+                    <div>
+                        <label class="stat-label">Peso (kg)</label>
+                        <input type="text" id="char-weight" placeholder="70" disabled>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 0.5rem;">
+                    <div>
+                        <label class="stat-label">Nivel</label>
+                        <input type="number" id="char-level" value="1">
+                    </div>
+                    <div>
+                        <label class="stat-label">Experiencia</label>
+                        <input type="number" id="char-exp" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vitals -->
+            <div class="card">
+                <!-- HP Section -->
+                <div class="grid-2"
+                    style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
+                    <div style="text-align: center;">
+                        <label class="stat-label" style="display:block;">VIDA <small>(máx 40)</small></label>
+                        <div class="flex-row" style="justify-content: center;">
+                            <!-- Only + button for Max HP as per usual leveling rules, but allowing - for correction might be good. Sticking to + for now or both? User said "incrementar". Let's provide +/- for flexibility but style clearly -->
+                            <button class="btn-icon small" onclick="adjustStat('hp-max', -1)">-</button>
+                            <span id="hp-max-display"
+                                style="font-size: 1.4rem; font-weight: bold; margin: 0 0.5rem;">40</span>
+                            <button class="btn-icon small" onclick="adjustStat('hp-max', 1)">+</button>
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <label class="stat-label" style="display:block;">ACTUAL</label>
+                        <div class="flex-row" style="justify-content: center;">
+                            <button class="btn-icon big-btn" onclick="adjustStat('hp-current', -1)">-</button>
+                            <span id="hp-current-display"
+                                style="font-size: 1.8rem; font-weight: bold; margin: 0 0.5rem; color: var(--accent-red);">40</span>
+                            <button class="btn-icon big-btn" onclick="adjustStat('hp-current', 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PP Section -->
+                <div class="grid-2">
+                    <div style="text-align: center;">
+                        <label class="stat-label" style="display:block;">PODER <small>(máx 10)</small></label>
+                        <div class="flex-row" style="justify-content: center;">
+                            <button class="btn-icon small" onclick="adjustStat('pp-max', -1)">-</button>
+                            <span id="pp-max-display"
+                                style="font-size: 1.4rem; font-weight: bold; margin: 0 0.5rem;">10</span>
+                            <button class="btn-icon small" onclick="adjustStat('pp-max', 1)">+</button>
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <label class="stat-label" style="display:block;">ACTUAL</label>
+                        <div class="flex-row" style="justify-content: center;">
+                            <button class="btn-icon big-btn" onclick="adjustStat('pp-current', -1)">-</button>
+                            <span id="pp-current-display"
+                                style="font-size: 1.8rem; font-weight: bold; margin: 0 0.5rem; color: var(--accent-blue);">10</span>
+                            <button class="btn-icon big-btn" onclick="adjustStat('pp-current', 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attributes -->
+            <div class="card">
+                <h3>Atributos</h3>
+                <div id="attributes-container" style="margin-top: 1rem;">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: EQUIPO (Armadura, Armas) -->
+        <section id="tab-equipment" class="tab-content">
+            <div class="card">
+                <h3>Localización (Armadura)</h3>
+                <div class="equipment-grid">
+                    <!-- Head -->
+                    <div class="equip-slot">
+                        <i class="fas fa-helmet-safety equip-icon"></i>
+                        <div class="equip-details">
+                            <label>Cabeza (6+)</label>
+                            <select id="equip-head" onchange="updateEquip('head', this.value)">
+                                <option value="none">Nada</option>
+                                <option value="casco_ligero">Casco Ligero (-1 Daño)</option>
+                                <option value="yelmo">Yelmo (-2 Daño, -1 INT)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Torso -->
+                    <div class="equip-slot">
+                        <i class="fas fa-vest equip-icon"></i>
+                        <div class="equip-details">
+                            <label>Torso (3-5)</label>
+                            <select id="equip-torso" onchange="updateEquip('torso', this.value)">
+                                <option value="none">Nada</option>
+                                <option value="armadura_ligera">Armadura Ligera (-1 Daño)</option>
+                                <option value="armadura_media">Armadura Media (-2 Daño, -1 AGI)</option>
+                                <option value="armadura_pesada">Armadura Pesada (-3 Daño, -2 AGI)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Legs -->
+                    <div class="equip-slot">
+                        <i class="fas fa-socks equip-icon"></i>
+                        <!-- Socks allows nice visualization for legs/greaves metaphor if needed, but keeping generic or using simpler -->
+                        <div class="equip-details">
+                            <label>Piernas (2)</label>
+                            <div class="flex-row">
+                                <label><input type="checkbox" id="equip-legs"
+                                        onchange="updateEquip('legs', this.checked)"> Grebas (-1 Daño)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Hands -->
+                    <div class="equip-slot">
+                        <i class="fas fa-hands equip-icon"></i>
+                        <div class="equip-details">
+                            <label>Manos (1)</label>
+                            <div class="flex-row">
+                                <label><input type="checkbox" id="equip-hands"
+                                        onchange="updateEquip('hands', this.checked)"> Brazales (-1 Daño)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Armas</h3>
+                <div class="tab-subnav">
+                    <button class="subnav-btn active" onclick="showWeaponTab('dominant')">Mano Dominante</button>
+                    <button class="subnav-btn" onclick="showWeaponTab('twohand')">Dos Manos</button>
+                    <button class="subnav-btn" onclick="showWeaponTab('offhand')">Mano No Dom.</button>
+                </div>
+
+                <div id="weapon-dominant" class="weapon-section active">
+                    <p class="hint-text">Elige una:</p>
+                    <div class="weapon-option">
+                        <input type="radio" name="weapon-main" value="sin_armas" id="w-none" checked
+                            onchange="updateWeapon('main', this.value)">
+                        <label for="w-none">Sin Armas (CON; TC+0; Daño +1)</label>
+                    </div>
+                    <div class="weapon-option">
+                        <input type="radio" name="weapon-main" value="cuchillo" id="w-knife"
+                            onchange="updateWeapon('main', this.value)">
+                        <label for="w-knife">Cuchillo (AGI; TC+2; Daño +4)</label>
+                    </div>
+                    <div class="weapon-option">
+                        <input type="radio" name="weapon-main" value="daga" id="w-dagger"
+                            onchange="updateWeapon('main', this.value)">
+                        <label for="w-dagger">Daga (AGI; TC+3; Daño +4)</label>
+                    </div>
+                    <div class="weapon-option">
+                        <input type="radio" name="weapon-main" value="espada_corta" id="w-shortsword"
+                            onchange="updateWeapon('main', this.value)">
+                        <label for="w-shortsword">Espada Corta / Maza (DES; TC+3; Daño +5)</label>
+                    </div>
+                    <div class="weapon-option">
+                        <input type="radio" name="weapon-main" value="espada" id="w-sword"
+                            onchange="updateWeapon('main', this.value)">
+                        <label for="w-sword">Espada / Cimitarra (DES; TC+3; Daño +6)</label>
+                    </div>
+                    <div class="weapon-option">
+                        <input type="radio" name="weapon-main" value="hacha" id="w-axe"
+                            onchange="updateWeapon('main', this.value)">
+                        <label for="w-axe">Hacha (DES; TC+2; Daño +6)</label>
+                    </div>
+                </div>
+
+                <div id="weapon-twohand" class="weapon-section">
+                    <div class="weapon-option">
+                        <input type="radio" name="weapon-main" value="espadon" id="w-greatsword"
+                            onchange="updateWeapon('main', this.value)">
+                        <label for="w-greatsword">Espadón (FUE; TC+2; Daño +8)</label>
+                    </div>
+                    <div class="weapon-option">
+                        <input type="radio" name="weapon-main" value="hacha_doble" id="w-greataxe"
+                            onchange="updateWeapon('main', this.value)">
+                        <label for="w-greataxe">Hacha Doble Filo (FUE; TC+2; Daño +8)</label>
+                    </div>
+                </div>
+
+                <div id="weapon-offhand" class="weapon-section">
+                    <p class="hint-text">Opcional:</p>
+                    <div class="weapon-option">
+                        <input type="checkbox" id="w-shield-light"
+                            onchange="updateWeapon('offhand_light', this.checked)">
+                        <label for="w-shield-light">Escudo Ligero (TC -1; Localiz -2)</label>
+                    </div>
+                    <div class="weapon-option">
+                        <input type="checkbox" id="w-shield-heavy"
+                            onchange="updateWeapon('offhand_heavy', this.checked)">
+                        <label for="w-shield-heavy">Escudo Pesado (TC -2; Localiz -3)</label>
+                    </div>
+                    <div class="weapon-option">
+                        <input type="checkbox" id="w-torch" onchange="updateWeapon('torch', this.checked)">
+                        <label for="w-torch">Antorcha</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Mochila (Máx 12)</h3>
+                <div id="backpack-container" class="grid-1">
+                    <!-- Populated by JS -->
+                </div>
+                <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.5rem;">
+                    <div class="flex-row">
+                        <label><i class="fas fa-coins" style="color:var(--accent-gold);"></i> Monedas</label>
+                        <input type="number" id="inventory-coins" style="width: 100px; text-align: right;" value="0"
+                            onchange="updateCoins(this.value)">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: COMBATE/MAGIA -->
+        <section id="tab-combat" class="tab-content">
+            <div class="card bg-darker">
+                <h3>Puntos de Combate</h3>
+                <div class="grid-2" style="text-align:center; margin-bottom:1rem;">
+                    <div class="stat-box">
+                        <div class="stat-label">TC (Total)</div>
+                        <div class="stat-value" id="combat-tc">0</div>
+                        <small id="combat-tc-detail" style="color:var(--text-secondary); font-size:0.7rem;">Atrib +
+                            Arma</small>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">DAÑO</div>
+                        <div class="stat-value" id="combat-dmg">0</div>
+                        <small id="combat-dmg-detail" style="color:var(--text-secondary); font-size:0.7rem;">FUE +
+                            Arma</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="flex-row">
+                    <h3>Hechizos</h3>
+                    <button class="btn-small" onclick="addSpell()">+ Añadir</button>
+                </div>
+                <div id="spells-list" class="list-container">
+                    <!-- Spells populated by JS -->
+                    <div class="list-placeholder">No tienes hechizos.</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Enemigos</h3>
+                <div id="enemies-list">
+                    <!-- Enemies Rows (Name | Life | Modifiers) -->
+                    <div class="enemy-row-header grid-3">
+                        <small>Nombre</small><small>Vida</small><small>Mods</small>
+                    </div>
+                    <div id="enemies-container">
+                        <!-- JS generated -->
+                    </div>
+                    <button class="btn-outline full-width" onclick="addEnemy()" style="margin-top:0.5rem;">+ Insertar
+                        Enemigo</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: MUNDO (Notas, Baúl, E-Grid) -->
+        <section id="tab-world" class="tab-content">
+            <div class="card">
+                <h3>Registro (Eventos)</h3>
+                <p class="hint-text">Marca las casillas activadas (E001-E140)</p>
+                <div id="egrid-container" class="e-grid-layout">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Notas</h3>
+                <textarea id="notes" rows="6" placeholder="Escribe aquí tus notas..."></textarea>
+            </div>
+
+            <div class="card">
+                <h3>Baúl</h3>
+                <textarea id="storage-chest" rows="6" placeholder="Objetos guardados en el baúl..."></textarea>
+            </div>
+        </section>
+
+        <!-- TAB 5: AJUSTES -->
+        <section id="tab-settings" class="tab-content">
+            <div class="card" style="border-color: var(--accent-gold-dim);">
+                <h3>Configuración</h3>
+
+                <button id="btn-new-game" class="btn-outline full-width"
+                    style="margin-bottom: 1rem; border-color: var(--accent-gold); color: var(--accent-gold);"
+                    onclick="startNewGame()">
+                    <i class="fas fa-plus-circle"></i> Nueva Partida
+                </button>
+
+                <div class="grid-2">
+                    <button id="btn-export" class="btn-outline" onclick="exportData()"><i
+                            class="fas fa-file-export"></i>
+                        Exportar</button>
+                    <button id="btn-import" class="btn-outline" onclick="triggerImport()"><i
+                            class="fas fa-file-import"></i> Importar</button>
+                </div>
+                <!-- Hidden Input -->
+                <input type="file" id="import-file" style="display:none;" onchange="importData(this)">
+
+                <div style="margin-top:1rem;">
+                    <button id="btn-delete" class="btn-outline"
+                        style="border-color:var(--accent-red); color:var(--accent-red); width:100%;"
+                        onclick="resetCharacter()">
+                        <i class="fas fa-trash"></i> Borrar Partida
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('tab-character')">
+            <i class="fas fa-user nav-icon"></i>
+            <span>Héroe</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('tab-equipment')">
+            <i class="fas fa-tshirt nav-icon"></i>
+            <span>Equipo</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('tab-combat')">
+            <i class="fas fa-scroll nav-icon"></i>
+            <span>Magia</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('tab-world')">
+            <i class="fas fa-book-open nav-icon"></i>
+            <span>Diario</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('tab-settings')">
+            <i class="fas fa-cog nav-icon"></i>
+            <span>Ajustes</span>
+        </button>
+    </nav>
+
+    <script src="script.js"></script>
+
+    <!-- Creation Modal -->
+    <div id="creation-modal" class="modal-overlay">
+        <div class="modal-content">
+            <!-- STEP 1: RACE SELECTION -->
+            <div id="step-race" class="wizard-step active">
+                <h2 style="text-align:center; margin-bottom:1rem; color:var(--accent-gold);">Nueva Partida</h2>
+                <p style="text-align:center; margin-bottom:1rem; color:var(--text-secondary);">Elige tu raza para
+                    comenzar</p>
+
+                <div id="race-selection-container">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div style="margin-top: 1.5rem; text-align: center;">
+                    <button id="btn-next-step" class="btn-outline"
+                        style="width: 100%; border-color: var(--accent-gold); color: var(--accent-gold); opacity: 0.5; pointer-events: none;"
+                        onclick="goToAttributeStep()">
+                        SIGUIENTE (Atributos) <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <div style="margin-top: 10px;">
+                        <button class="btn-small"
+                            style="background:transparent; border:none; color:var(--text-secondary);"
+                            onclick="cancelCreation()">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: ATTRIBUTE ALLOCATION -->
+            <div id="step-attributes" class="wizard-step" style="display:none;">
+                <h2 style="text-align:center; margin-bottom:0.5rem; color:var(--accent-gold);">Atributos</h2>
+                <p style="text-align:center; margin-bottom:1rem; color:var(--text-secondary); font-size: 0.9rem;">
+                    Puntos Restantes: <span id="creation-points"
+                        style="color:var(--accent-gold); font-weight:bold; font-size:1.2rem;">0</span>
+                </p>
+
+                <div id="creation-attributes-container" class="grid-2">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div style="margin-top: 1.5rem; text-align: center;">
+                    <button id="btn-finish-creation" class="btn-outline"
+                        style="width: 100%; border-color: var(--accent-gold); color: var(--accent-gold); opacity: 0.5; pointer-events: none;"
+                        onclick="finishCreation()">
+                        GUARDAR Y EMPEZAR
+                    </button>
+                    <div style="margin-top: 10px;">
+                        <button class="btn-small"
+                            style="background:transparent; border:none; color:var(--text-secondary);"
+                            onclick="backToRaceStep()">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
