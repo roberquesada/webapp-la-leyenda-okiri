@@ -200,7 +200,54 @@ textarea:focus {
     color: var(--accent-gold);
 }
 
-/* Equipment Styles */
+/* Attributes Grid */
+.attr-grid-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.attr-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    align-items: center;
+    background: var(--bg-tertiary);
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+}
+
+.attr-row.header {
+    background: transparent;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: bold;
+    padding-bottom: 0;
+    margin-bottom: -4px;
+    text-transform: uppercase;
+}
+
+.attr-row:not(.header):hover {
+    border-color: var(--accent-gold);
+}
+
+.attr-name {
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.attr-val {
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.attr-total {
+    text-align: center;
+    font-weight: bold;
+    color: var(--accent-gold);
+    font-size: 1.1rem;
+}
+
 .equip-slot {
     display: flex;
     align-items: center;

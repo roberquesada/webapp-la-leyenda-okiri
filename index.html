@@ -109,8 +109,85 @@
             <!-- Attributes -->
             <div class="card">
                 <h3>Atributos</h3>
-                <div id="attributes-container" style="margin-top: 1rem;">
-                    <!-- Will be populated by JS -->
+                <div class="attr-grid-container">
+                    <div class="attr-row header">
+                        <div>Atributo</div>
+                        <div style="text-align:center">Base</div>
+                        <div style="text-align:center">Extra</div>
+                        <div style="text-align:center">Total</div>
+                    </div>
+
+                    <!-- FUE -->
+                    <div class="attr-row">
+                        <div class="attr-name">FUE <span style="font-size:0.7em; opacity:0.7;">(Espacios)</span></div>
+                        <div class="attr-val" id="attr-base-FUE">0</div>
+                        <div style="text-align:center;">
+                            <input type="number" id="attr-extra-FUE" value="0"
+                                style="width:50px; text-align:center; padding:2px;"
+                                onchange="updateAttr('FUE', 'extra', this.value)">
+                        </div>
+                        <div class="attr-total" id="attr-total-FUE">0</div>
+                    </div>
+
+                    <!-- AGI -->
+                    <div class="attr-row">
+                        <div class="attr-name">AGI <span style="font-size:0.7em; opacity:0.7;">(Defensa)</span></div>
+                        <div class="attr-val" id="attr-base-AGI">0</div>
+                        <div style="text-align:center;">
+                            <input type="number" id="attr-extra-AGI" value="0"
+                                style="width:50px; text-align:center; padding:2px;"
+                                onchange="updateAttr('AGI', 'extra', this.value)">
+                        </div>
+                        <div class="attr-total" id="attr-total-AGI">0</div>
+                    </div>
+
+                    <!-- DES -->
+                    <div class="attr-row">
+                        <div class="attr-name">DES <span style="font-size:0.7em; opacity:0.7;">(Ataque)</span></div>
+                        <div class="attr-val" id="attr-base-DES">0</div>
+                        <div style="text-align:center;">
+                            <input type="number" id="attr-extra-DES" value="0"
+                                style="width:50px; text-align:center; padding:2px;"
+                                onchange="updateAttr('DES', 'extra', this.value)">
+                        </div>
+                        <div class="attr-total" id="attr-total-DES">0</div>
+                    </div>
+
+                    <!-- INT -->
+                    <div class="attr-row">
+                        <div class="attr-name">INT <span style="font-size:0.7em; opacity:0.7;">(PP)</span></div>
+                        <div class="attr-val" id="attr-base-INT">0</div>
+                        <div style="text-align:center;">
+                            <input type="number" id="attr-extra-INT" value="0"
+                                style="width:50px; text-align:center; padding:2px;"
+                                onchange="updateAttr('INT', 'extra', this.value)">
+                        </div>
+                        <div class="attr-total" id="attr-total-INT">0</div>
+                    </div>
+
+                    <!-- VOL -->
+                    <div class="attr-row">
+                        <div class="attr-name">VOL <span style="font-size:0.7em; opacity:0.7;">(Resist)</span></div>
+                        <div class="attr-val" id="attr-base-VOL">0</div>
+                        <div style="text-align:center;">
+                            <input type="number" id="attr-extra-VOL" value="0"
+                                style="width:50px; text-align:center; padding:2px;"
+                                onchange="updateAttr('VOL', 'extra', this.value)">
+                        </div>
+                        <div class="attr-total" id="attr-total-VOL">0</div>
+                    </div>
+
+                    <!-- CON -->
+                    <div class="attr-row">
+                        <div class="attr-name">CON <span style="font-size:0.7em; opacity:0.7;">(PV)</span></div>
+                        <div class="attr-val" id="attr-base-CON">0</div>
+                        <div style="text-align:center;">
+                            <input type="number" id="attr-extra-CON" value="0"
+                                style="width:50px; text-align:center; padding:2px;"
+                                onchange="updateAttr('CON', 'extra', this.value)">
+                        </div>
+                        <div class="attr-total" id="attr-total-CON">0</div>
+                    </div>
                 </div>
             </div>
         </section>

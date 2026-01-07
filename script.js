@@ -340,6 +340,7 @@ function finishCreation() {
 
     saveState();
     loadDataToUI();
+    renderAttributes();
     updateDerivedStats();
     toggleGameActions(true);
 
@@ -452,51 +453,28 @@ function showWeaponTab(type) {
 
 // --- HELPER FOR STATS ---
 // Rendering main Attr grid on Hero tab
+// Rendering main Attr grid on Hero tab
 function renderAttributes() {
-    const container = document.getElementById('attributes-container');
-    if (!container) return;
-    container.innerHTML = '';
+    // Only updates values now, structure is static in HTML
+    const keys = ["FUE", "AGI", "DES", "INT", "VOL", "CON"];
 
-    // Header
-    const header = document.createElement('div');
-    header.className = 'grid-attributes';
-    header.style.marginBottom = '0.5rem';
-    header.style.fontWeight = 'bold';
-    header.style.color = 'var(--text-secondary)';
-    header.style.fontSize = '0.8rem';
-    header.innerHTML = `
-        <div></div>
-        <div style="text-align:center">Base</div>
-        <div style="text-align:center">Extra</div>
-        <div style="text-align:center">TOTAL</div>
-    `;
-    container.appendChild(header);
-
-    const orderedKeys = ["FUE", "AGI", "DES", "INT", "VOL", "CON"];
-
-    orderedKeys.forEach(key => {
+    keys.forEach(key => {
         const attr = appState.attributes[key];
-        const total = (attr.base) + (attr.extra);
+        const total = (attr.base || 0) + (attr.extra || 0);
 
-        const row = document.createElement('div');
-        row.className = 'grid-attributes';
-        row.style.alignItems = 'center';
-        row.style.marginBottom = '0.5rem';
-        row.innerHTML = `
-            <div class="stat-label" style="font-size:1rem;">${key}</div>
-            <div style="text-align:center; color:var(--text-secondary);">${attr.base}</div>
-            <div style="text-align:center;">
-                <input type="number" 
-                    value="${attr.extra}" 
-                    style="width:40px; text-align:center; padding:2px;"
-                    onchange="updateAttr('${key}', 'extra', this.value)"
-                >
-            </div>
-            <div style="text-align:center; font-weight:bold; font-size:1.2rem; color:var(--accent-gold);">
-                ${total > 0 ? '+' + total : total}
-            </div>
-        `;
-        container.appendChild(row);
+        const elBase = document.getElementById(`attr-base-${key}`);
+        const elExtra = document.getElementById(`attr-extra-${key}`);
+        const elTotal = document.getElementById(`attr-total-${key}`);
+
+        if (elBase) elBase.textContent = attr.base;
+        if (elExtra) elExtra.value = attr.extra;
+        if (elTotal) {
+            elTotal.textContent = total > 0 ? '+' + total : total;
+            // Color logic for total
+            if (total > 0) elTotal.style.color = 'var(--accent-gold)';
+            else if (total < 0) elTotal.style.color = 'var(--accent-red)';
+            else elTotal.style.color = 'var(--text-secondary)';
+        }
     });
 }
 
