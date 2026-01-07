@@ -49,6 +49,45 @@ const RACE_DATA = [
     }
 ];
 
+const DEFAULT_ITEMS = {
+    head: [
+        { id: 'h_none', name: 'Nada', dmg: 0 },
+        { id: 'h_light', name: 'Casco ligero', dmg: -1 },
+        { id: 'h_heavy', name: 'Yelmo', dmg: -2, bonusAttr: 'INT', bonusVal: -1 }
+    ],
+    torso: [
+        { id: 't_none', name: 'Nada', dmg: 0 },
+        { id: 't_light', name: 'Armadura ligera', dmg: -1 },
+        { id: 't_med', name: 'Armadura media', dmg: -2, bonusAttr: 'AGI', bonusVal: -1 },
+        { id: 't_heavy', name: 'Armadura pesada', dmg: -3, bonusAttr: 'AGI', bonusVal: -2 }
+    ],
+    legs: [
+        { id: 'l_none', name: 'Nada', dmg: 0 },
+        { id: 'l_greaves', name: 'Grebas', dmg: -1 }
+    ],
+    hands: [
+        { id: 'g_none', name: 'Nada', dmg: 0 },
+        { id: 'g_bracers', name: 'Brazales', dmg: -1 }
+    ],
+    weapons: [
+        { id: 'w_none', name: 'Sin armas', attr: 'CON', tc: 0, dmg: 1 },
+        { id: 'w_knife', name: 'Cuchillo', attr: 'AGI', tc: 2, dmg: 4 },
+        { id: 'w_dagger', name: 'Daga', attr: 'AGI', tc: 3, dmg: 4 },
+        { id: 'w_shortsword', name: 'Espada corta / Maza', attr: 'DES', tc: 3, dmg: 5 },
+        { id: 'w_sword', name: 'Espada / Cimitarra', attr: 'DES', tc: 3, dmg: 6 },
+        { id: 'w_axe', name: 'Hacha', attr: 'DES', tc: 2, dmg: 6 },
+        // Two Handed
+        { id: 'w_greatsword', name: 'Espadón', attr: 'FUE', tc: 2, dmg: 8, twoHanded: true },
+        { id: 'w_greataxe', name: 'Hacha doble filo', attr: 'FUE', tc: 2, dmg: 8, twoHanded: true }
+    ],
+    offhand: [
+        { id: 'o_none', name: 'Nada', tc: 0 },
+        { id: 'o_shield_s', name: 'Escudo ligero', tc: -1, loc: -2 },
+        { id: 'o_shield_l', name: 'Escudo pesado', tc: -2, loc: -3 },
+        { id: 'o_torch', name: 'Antorcha', tc: 0 }
+    ]
+};
+
 // --- STATE MANAGEMENT ---
 const defaultState = {
     general: {
@@ -87,18 +126,57 @@ const defaultState = {
     },
     spells: [],
     enemies: [],
-    backpack: new Array(12).fill(""),
+    customItems: [], // { id, type: 'head'|'torso', name, dmg, bonusAttr, bonusVal }
+    backpack: new Array(8).fill(null), // Changed to objects or null
+    chest: [], // Array of items
+    chestNotes: "", // Legacy chest text
     coins: 0,
     egrid: [],
-    chest: "",
     notes: ""
 };
 
 let appState = JSON.parse(localStorage.getItem('okiriAppState')) || JSON.parse(JSON.stringify(defaultState));
 
+// --- MIGRATION & INIT ---
+function migrateData() {
+    // Migrate Backpack (Strings -> Objects)
+    if (appState.backpack && appState.backpack.length > 0) {
+        // Check if first element is string (or if any are strings)
+        // safely map all
+        appState.backpack = appState.backpack.map((item, idx) => {
+            if (typeof item === 'string') {
+                if (item === "") return null;
+                return {
+                    id: `mig_${Date.now()}_${idx}`,
+                    name: item,
+                    type: 'general',
+                    desc: 'Objeto migrado'
+                };
+            }
+            return item;
+        });
+    } else {
+        appState.backpack = new Array(8).fill(null);
+    }
+
+    // Migrate Chest (String -> Array + Notes)
+    if (typeof appState.chest === 'string') {
+        const text = appState.chest;
+        appState.chest = []; // Reset to array
+        if (text && text.trim() !== "") {
+            appState.chestNotes = text;
+            // Optional: try to parse items? No, just keep as notes.
+        }
+    }
+    if (!appState.chest) appState.chest = [];
+
+    saveState();
+}
+
 // --- INITIALIZATION ---
 function init() {
     console.log("App Initialized");
+    migrateData();
     loadDataToUI();
     renderAttributes();
     renderSpells();
@@ -399,7 +477,7 @@ function resetCharacter() {
     if (confirm("⚠ PELIGRO ⚠\n\n¿Estás seguro de BORRAR toda la partida?\nSe borrarán todos los datos y tendrás que crear un personaje nuevo.")) {
         // Clear State
         appState = JSON.parse(JSON.stringify(defaultState));
-        appState.backpack = new Array(12).fill("");
+        appState.backpack = new Array(8).fill("");
         localStorage.removeItem('okiriAppState');
 
         // Update UI
@@ -422,6 +500,64 @@ function triggerImport() {
         }
     }
     document.getElementById('import-file').click();
+}
+
+function openItemCreator() {
+    document.getElementById('item-creator-modal').classList.add('active');
+}
+
+function closeItemCreator() {
+    document.getElementById('item-creator-modal').classList.remove('active');
+}
+
+function createCustomItem() {
+    const type = document.getElementById('ci-type').value;
+    const name = document.getElementById('ci-name').value;
+    const dmg = parseInt(document.getElementById('ci-dmg').value) || 0;
+    const attr = document.getElementById('ci-attr').value;
+    const val = parseInt(document.getElementById('ci-val').value) || 0;
+
+    if (!name) {
+        alert("El nombre es obligatorio.");
+        return;
+    }
+
+    if (!appState.customItems) appState.customItems = [];
+
+    const newItem = {
+        id: `cust_${Date.now()}`,
+        name: name,
+        type: type,
+        dmg: dmg,
+        bonusAttr: attr !== 'none' ? attr : null,
+        bonusVal: val,
+        desc: "Objeto personalizado"
+    };
+
+    if (!appState.customItems) appState.customItems = [];
+    appState.customItems.push(newItem);
+
+    // Add to specific list for referencing? 
+    // Actually our new renderEquipment finds them in customItems array for the dropdown?
+    // No, renderEquipment uses DEFAULT_ITEMS + customItems.
+    // So we just save it.
+
+    // BUT user also wants it in inventory probably?
+    // "Quiero que al añadir un nuevo equipo me de la opción de equiparlo"
+    // So we add it to inventory.
+
+    addItemToInventory(newItem);
+
+    saveState();
+    closeItemCreator();
+
+    // Refresh lists if needed
+    // renderEquipment(); // handled by addItemToInventory
+
+    // Reset Form
+    document.getElementById('ci-name').value = '';
+    document.getElementById('ci-dmg').value = 0;
+    document.getElementById('ci-val').value = 0;
 }
 
 function exportData() {
@@ -495,47 +631,55 @@ function showWeaponTab(type) {
 function renderAttributes() {
     const keys = ["FUE", "AGI", "DES", "INT", "VOL", "CON"];
 
+    // First, Calculate Extras from Equipment
+    // Reset extras
+    let newExtras = { "FUE": 0, "AGI": 0, "DES": 0, "INT": 0, "VOL": 0, "CON": 0 };
+
+    if (appState.equipment) {
+        ['head', 'torso', 'legs', 'hands'].forEach(slot => {
+            const item = appState.equipment[slot];
+            if (item && item.active && item.bonusAttr && newExtras.hasOwnProperty(item.bonusAttr)) {
+                newExtras[item.bonusAttr] += (parseInt(item.bonusVal) || 0);
+            }
+        });
+    }
+
     keys.forEach(key => {
-        // Base is what is shown in the text (from Wiz or race default)
         const elBase = document.getElementById(`attr-base-${key}`);
         const elExtra = document.getElementById(`attr-extra-${key}`);
         const elTotal = document.getElementById(`attr-total-${key}`);
 
         let base = 0;
-        let extra = 0;
-
-        if (elBase) base = parseInt(elBase.textContent) || 0;
-        if (elExtra) extra = parseInt(elExtra.value) || 0;
-
-        let equip = 0;
-        if (appState.equipment) {
-            ['head', 'torso', 'legs', 'hands'].forEach(slot => {
-                const item = appState.equipment[slot];
-                if (item && item.active && item.bonusAttr === key) {
-                    equip += parseInt(item.bonusVal) || 0;
-                }
-            });
+        if (appState.attributes && appState.attributes[key]) {
+            base = appState.attributes[key].base;
+            // Update appState extra
+            appState.attributes[key].extra = newExtras[key];
         }
 
-        const total = base + extra + equip;
+        if (elBase) elBase.textContent = base;
+
+        // Update Extra Input (Make it read-only effectively)
+        if (elExtra) {
+            elExtra.value = newExtras[key];
+            elExtra.disabled = true; // Make read-only
+            elExtra.style.color = newExtras[key] !== 0 ? 'var(--accent-gold)' : 'var(--text-secondary)';
+        }
+
+        const total = base + newExtras[key];
 
         if (elTotal) {
             elTotal.textContent = total > 0 ? '+' + total : total;
-
             // Visual feedback
-            if (equip !== 0) {
+            if (newExtras[key] !== 0) {
                 elTotal.style.color = 'var(--accent-gold)';
-                elTotal.title = `Base: ${base}, Extra: ${extra}, Equipo: ${equip}`;
             } else {
-                if (total !== base + extra) elTotal.style.color = 'var(--accent-gold)';
-                else if (total < 0) elTotal.style.color = 'var(--accent-red)';
-                else elTotal.style.color = 'var(--text-secondary)';
-                elTotal.title = '';
+                elTotal.style.color = 'var(--text-secondary)';
             }
         }
     });
 
     updateDerivedStats();
+    saveState(); // Persist the calculated extras
 }
 
 function updateAttr(attr, type, value) {
@@ -814,25 +958,39 @@ function updateDerivedStats() {
     let weapon = null;
     let is2H = appState.equipment.isTwoHanded;
 
+    // Determine active weapon
     if (is2H) {
         weapon = appState.equipment.twoHand;
     } else {
         weapon = appState.equipment.mainHand;
     }
 
+    // Weapon Stats
     const wAttr = weapon.attr || 'CON';
     const wDmg = parseInt(weapon.dmg) || 0;
+    const wTc = parseInt(weapon.tc) || 0; // New: Weapon TC
 
-    const attrVal = getAttrValue(wAttr);
+    // Character Stats
+    const attrVal = getAttrValue(wAttr); // Base + Extra + Equipment Bonus
     const fueVal = getAttrValue('FUE');
 
-    let tc = attrVal;
+    // Calculations
+    // TC = Attribute + Weapon TC + Shield TC (+ Other bonuses?)
+    // Dmg = FUE + Weapon Dmg
+
+    let tc = attrVal + wTc;
     let dmg = fueVal + wDmg;
 
-    // Offhand / Shield
+    // Offhand / Shield TC Bonus
+    let shieldTxt = '';
     if (!is2H && appState.equipment.offHand && appState.equipment.offHand.active) {
-        const shieldBonus = parseInt(appState.equipment.offHand.bonusVal) || 0;
-        tc += shieldBonus;
+        // Find the shield item to check for TC specifically or use bonusVal as standard
+        // In new system, we map item.tc to appState.equipment.offHand.tc
+        // But in `equipWeapon` we mapped item.tc to .tc
+        // Wait, in `equipWeapon` for offhand, we set `tc`. 
+        const shieldTc = parseInt(appState.equipment.offHand.tc) || 0;
+        tc += shieldTc;
+        if (shieldTc !== 0) shieldTxt = ` ${shieldTc > 0 ? '+' : ''}${shieldTc} (Escudo)`;
     }
 
     // UI Update
@@ -842,128 +1000,325 @@ function updateDerivedStats() {
 
     if (elTc) elTc.textContent = tc;
     if (elDmg) elDmg.textContent = dmg;
-    if (elTcDet) elTcDet.textContent = `Atrib (${wAttr}) ${!is2H && appState.equipment.offHand.active ? '+ Escudo/Obj' : ''}`;
+    if (elTcDet) {
+        elTcDet.textContent = `Atrib ${wAttr} (${attrVal}) + Arma (${wTc})${shieldTxt}`;
+    }
 }
 
 
 
 
 // --- EQUIPMENT LOGIC ---
+// --- SMART EQUIPMENT LOGIC ---
+
+const SLOT_CONFIG = {
+    head: { label: "Cabeza (6+)", icon: "fa-helmet-safety" },
+    torso: { label: "Torso (3-5)", icon: "fa-tshirt" },
+    legs: { label: "Piernas (2)", icon: "fa-socks" },
+    hands: { label: "Manos (1)", icon: "fa-hand-paper" },
+    mainHand: { label: "Mano Dominante", icon: "fa-fist-raised" },
+    offHand: { label: "Mano No Dom.", icon: "fa-shield-alt" }
+};
+
 function renderEquipment() {
     if (!appState.equipment) return;
 
-    // Render Body Slots
-    ['head', 'torso', 'legs', 'hands'].forEach(slot => {
-        const item = appState.equipment[slot];
-        if (item) {
-            const elCheck = document.getElementById(`equip-${slot}-check`);
-            const elName = document.getElementById(`equip-${slot}-name`);
-            const elAttr = document.getElementById(`equip-${slot}-attr`);
-            const elVal = document.getElementById(`equip-${slot}-val`);
-
-            if (elCheck) elCheck.checked = item.active;
-            if (elName) elName.value = item.name;
-            if (elAttr) elAttr.value = item.bonusAttr;
-            if (elVal) elVal.value = item.bonusVal;
-        }
-    });
-
+    // Render Armor
+    renderSmartSlot('area-armor', ['head', 'torso', 'legs', 'hands']);
     // Render Weapons
-    const is2H = appState.equipment.isTwoHanded;
-    const modeRadios = document.getElementsByName('weapon-mode');
-    if (modeRadios.length > 0) {
-        if (is2H) {
-            modeRadios[1].checked = true; // 2H
-            toggleWeaponMode('2h', false);
-        } else {
-            modeRadios[0].checked = true; // 1H
-            toggleWeaponMode('1h', false);
-        }
-    }
+    renderSmartSlot('area-weapons', ['mainHand', 'offHand']);
 
-    // Dynamic Labels based on Dominant Hand
-    const domHand = appState.general.dominantHand || 'right';
-    const mainLabel = domHand === 'right' ? 'Mano Derecha (Dominante)' : 'Mano Izquierda (Dominante)';
-    const offLabel = domHand === 'right' ? 'Mano Izquierda (No Dom.)' : 'Mano Derecha (No Dom.)';
-
-    // Update labels in HTML if possible (we need to target the labels specifically)
-    // In index.html, the labels are static: <label class="stat-label">Mano Dominante</label>
-    // We should give them IDs or update them by traversing.
-    // Let's assume we can find them or we should have added IDs.
-    // Index.html: <label class="stat-label">Mano Dominante</label> ...
-    // Better to update index.html to have IDs for these labels first?
-    // Or we can just grab them here.
-    const mainHandLabelEl = document.getElementById('lbl-main-hand');
-    if (mainHandLabelEl) mainHandLabelEl.textContent = mainLabel;
-
-    const offHandLabelEl = document.getElementById('lbl-off-hand');
-    if (offHandLabelEl) offHandLabelEl.textContent = offLabel;
-
-    // 1H Data
-    if (appState.equipment.mainHand) {
-        if (document.getElementById('equip-main-name')) document.getElementById('equip-main-name').value = appState.equipment.mainHand.name;
-        if (document.getElementById('equip-main-dmg')) document.getElementById('equip-main-dmg').value = appState.equipment.mainHand.dmg;
-        if (document.getElementById('equip-main-attr')) document.getElementById('equip-main-attr').value = appState.equipment.mainHand.attr;
-    }
-
-    if (appState.equipment.offHand) {
-        if (document.getElementById('equip-off-check')) document.getElementById('equip-off-check').checked = appState.equipment.offHand.active;
-        if (document.getElementById('equip-off-name')) document.getElementById('equip-off-name').value = appState.equipment.offHand.name;
-        if (document.getElementById('equip-off-val')) document.getElementById('equip-off-val').value = appState.equipment.offHand.bonusVal;
-    }
-
-    // 2H Data
-    if (appState.equipment.twoHand) {
-        if (document.getElementById('equip-2h-name')) document.getElementById('equip-2h-name').value = appState.equipment.twoHand.name;
-        if (document.getElementById('equip-2h-dmg')) document.getElementById('equip-2h-dmg').value = appState.equipment.twoHand.dmg;
-        if (document.getElementById('equip-2h-attr')) document.getElementById('equip-2h-attr').value = appState.equipment.twoHand.attr;
-    }
-
-    // Backpack
     renderBackpack();
 }
 
-function renderBackpack() {
-    const backpackContainer = document.getElementById('backpack-container');
-    if (!backpackContainer) return;
+function renderSmartSlot(areaId, slots) {
+    let containerId = (areaId === 'area-armor') ? 'equip-container-armor' : 'equip-container-weapons';
+    const container = document.getElementById(containerId);
+    if (!container) return;
 
-    backpackContainer.innerHTML = '';
+    container.innerHTML = '';
 
-    // Resize backpack to 8 if needed
-    if (!appState.backpack) appState.backpack = new Array(8).fill("");
-    if (appState.backpack.length !== 8) {
-        const newPack = new Array(8).fill("");
-        const limit = Math.min(appState.backpack.length, 8);
-        for (let i = 0; i < limit; i++) newPack[i] = appState.backpack[i] || "";
-        appState.backpack = newPack;
-    }
+    slots.forEach(slot => {
+        const currentItem = appState.equipment[slot];
+        const config = SLOT_CONFIG[slot];
 
-    appState.backpack.forEach((item, index) => {
+        // Find compatible items in Backpack
+        // We need a helper to check compatibility
+        const backpackItems = appState.backpack.filter(i => i && isCompatible(i, slot));
+
+        // Build Select Options
+        let optionsHtml = `<option value="">(Vacío)</option>`;
+
+        // Add current item as an option (marked selected)
+        // BUT current item is NOT in backpack effectively (it's in slot).
+        // So we just show it as selected. 
+        // Wait, if we select "None", current goes to backpack.
+        // If we select "Sword A" (from backpack), Current goes to backpack, Sword A comes to slot.
+        // So the select list should be: [Current Item (Selected)] + [None] + [Backpack Items].
+
+        const hasCurrent = (currentItem && currentItem.id && !currentItem.id.includes('none'));
+
+        if (hasCurrent) {
+            let label = currentItem.name;
+            if (currentItem.dmg) label += ` [D:${currentItem.dmg}]`;
+            if (currentItem.tc) label += ` [TC:${currentItem.tc}]`;
+            if (currentItem.bonusAttr) label += ` [${currentItem.bonusAttr}:${currentItem.bonusVal}]`;
+            optionsHtml += `<option value="current" selected>${label} (Equipado)</option>`;
+        }
+
+        backpackItems.forEach((bpItem, bpIdx) => {
+            let label = bpItem.name;
+            if (bpItem.dmg) label += ` [D:${bpItem.dmg}]`;
+            if (bpItem.tc) label += ` [TC:${bpItem.tc}]`;
+            optionsHtml += `<option value="${bpIdx}">${label}</option>`;
+        });
+
         const div = document.createElement('div');
-        div.style.marginBottom = '0.5rem';
+        div.className = 'equip-card';
         div.innerHTML = `
-            <input type="text" placeholder="Objeto ${index + 1}" value="${item}" 
-                onchange="updateBackpack(${index}, this.value)"
-                style="width:100%; padding:0.5rem; background:var(--bg-tertiary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:4px;">
+             <div class="equip-top-row">
+                <div class="equip-icon-container" style="flex:0; margin-right:1rem;">
+                    <i class="fas ${config.icon} fa-lg" style="${hasCurrent ? 'color:var(--accent-gold);' : ''}"></i>
+                </div>
+                <div style="flex:1;">
+                    <span class="equip-label">${config.label}</span>
+                    <select class="equip-select" onchange="handleSmartEquip('${slot}', this.value)">
+                        ${optionsHtml}
+                    </select>
+                </div>
+            </div>
         `;
-        backpackContainer.appendChild(div);
+        container.appendChild(div);
     });
 }
 
-function updateBackpack(index, value) {
-    appState.backpack[index] = value;
-    saveState();
+function isCompatible(item, slot) {
+    if (!item) return false;
+    const t = (item.type || item.name || "").toLowerCase();
+
+    if (slot === 'head' && (t.includes('head') || t.includes('cabeza') || t.includes('casco'))) return true;
+    if (slot === 'torso' && (t.includes('torso') || t.includes('pecho') || t.includes('armadura'))) return true;
+    if (slot === 'legs' && (t.includes('legs') || t.includes('piernas') || t.includes('grebas'))) return true;
+    if (slot === 'hands' && (t.includes('hands') || t.includes('manos') || t.includes('guantes'))) return true;
+
+    if (slot === 'mainHand' && (t.includes('weapon') || t.includes('arma') || t.includes('espada') || t.includes('hacha') || t.includes('daga'))) return true;
+    if (slot === 'offHand' && (t.includes('shield') || t.includes('escudo') || t.includes('offhand') || t.includes('antorcha'))) return true;
+
+    // Fallback for "general" items or unmapped?
+    // User might want to force equip?
+    // For now, strict mapping is safer.
+    return false;
 }
 
-function updateEquipData(slot, field, value) {
-    appState.equipment[slot][field] = value;
-    // Re-calc stats if modifiers change
-    if (field === 'bonusAttr' || field === 'bonusVal' || field === 'active') {
-        if (appState.equipment[slot].active || field === 'active') {
-            renderAttributes();
+function handleSmartEquip(slot, value) {
+    if (value === 'current') return; // No change
+
+    // 1. Unequip current if exists
+    const currentItem = appState.equipment[slot];
+    const hasCurrent = (currentItem && currentItem.id && !currentItem.id.includes('none'));
+
+    if (hasCurrent) {
+        // Move current to first empty backpack slot
+        // Note: The "value" chosen might take a slot, so we swap?
+        // If value === "", we just move current to BP.
+        // If value === "index", we swap current with BP[index].
+
+        if (value === "") {
+            // Just unequip
+            addToBackpack(currentItem);
+            clearSlot(slot);
+        } else {
+            // Swap
+            const bpIndex = parseInt(value);
+            const newItem = appState.backpack[bpIndex];
+
+            appState.backpack[bpIndex] = currentItem; // Put old item where new one was
+            setSlot(slot, newItem);
+        }
+    } else {
+        // Slot was empty
+        if (value === "") {
+            // Do nothing (Empty -> Empty)
+        } else {
+            // Equip from BP
+            const bpIndex = parseInt(value);
+            const newItem = appState.backpack[bpIndex];
+            // Remove from BP (set null)
+            appState.backpack[bpIndex] = null;
+            setSlot(slot, newItem);
         }
     }
+
     saveState();
+    renderEquipment();
+    updateDerivedStats();
+}
+
+function clearSlot(slot) {
+    if (slot === 'mainHand') {
+        appState.equipment[slot] = { id: 'w_none', name: 'Sin armas', attr: 'CON', tc: 0, dmg: 1 };
+    } else {
+        appState.equipment[slot] = { id: slot + '_none', name: '', active: false };
+    }
+}
+
+function setSlot(slot, item) {
+    appState.equipment[slot] = item;
+    appState.equipment[slot].active = true;
+}
+
+function addToBackpack(item) {
+    if (!appState.backpack) appState.backpack = new Array(8).fill(null);
+    const idx = appState.backpack.findIndex(x => x === null);
+    if (idx !== -1) {
+        appState.backpack[idx] = item;
+    } else {
+        // Backpack full, try to expand? 
+        if (appState.backpack.length < 12) {
+            appState.backpack.push(item);
+        } else {
+            alert("Mochila llena. El objeto se ha movido al Baúl por seguridad.");
+            if (!appState.chest) appState.chest = [];
+            appState.chest.push(item);
+        }
+    }
+}
+
+// Modify addItemToInventory to prompt
+function addItemToInventory(item) {
+    // Check if compatible
+    // For simplicity, just use name/type
+    const slots = ['head', 'torso', 'legs', 'hands', 'mainHand', 'offHand'];
+    let compatibleSlot = null;
+
+    for (let s of slots) {
+        if (isCompatible(item, s)) {
+            compatibleSlot = s;
+            break;
+        }
+    }
+
+    if (compatibleSlot) {
+        if (confirm(`¿Quieres equipar "${item.name}" en ${SLOT_CONFIG[compatibleSlot].label} ahora mismo?`)) {
+            // Equip logic
+            // Handle swap if needed
+            const current = appState.equipment[compatibleSlot];
+            const hasCurrent = (current && current.id && !current.id.includes('none'));
+
+            if (hasCurrent) {
+                addToBackpack(current);
+            }
+            setSlot(compatibleSlot, item);
+            saveState();
+            renderEquipment();
+            return true;
+        }
+    }
+
+    // Default: Add to backpack
+    addToBackpack(item);
+    saveState();
+    renderBackpack();
+    if (document.getElementById('equip-container-armor')) renderEquipment(); // Refresh if on equip tab
+    return true;
+}
+
+// Override equipItem / equipFromBackpack are essentially replaced by handleSmartEquip
+// But we might need standard "equipItem" for legacy calls? 
+// Actually we replaced renderEquipment so old calls are gone.
+
+
+
+function moveToChest(index) {
+    const item = appState.backpack[index];
+    if (!item) return;
+
+    if (!appState.chest) appState.chest = [];
+    appState.chest.push(item);
+    appState.backpack[index] = null; // Empty the slot
+
+    saveState();
+    renderBackpack();
+    renderChestUi(); // If visible
+}
+
+function moveToBackpack(chestIndex) {
+    const item = appState.chest[chestIndex];
+    if (!item) return;
+
+    // Find empty slot
+    const slotIdx = appState.backpack.findIndex(x => x === null);
+    if (slotIdx === -1) {
+        alert("La mochila está llena.");
+        return;
+    }
+
+    appState.backpack[slotIdx] = item;
+    appState.chest.splice(chestIndex, 1);
+
+    saveState();
+    renderBackpack();
+    renderChestUi();
+}
+
+function dropItem(from, index) {
+    if (!confirm("¿Seguro que quieres eliminar este objeto para siempre?")) return;
+
+    if (from === 'backpack') {
+        appState.backpack[index] = null;
+    } else if (from === 'chest') {
+        appState.chest.splice(index, 1);
+    }
+    saveState();
+    renderBackpack();
+    renderChestUi();
+}
+
+// Placeholder for equip logic
+function equipFromBackpack(index) {
+    const item = appState.backpack[index];
+    if (!item) return;
+
+    // We need to know target slot. 
+    // IF item.type is defined, easy. 
+    // If not, we might need to ask or guess. 
+    // For now, let's assume manual assignment via a Prompt or future UI?
+    // OR we infer from stats/name?
+    // Let's prompt for now for flexibility:
+    // "Equipar en: 1. Cabeza, 2. Torso..."
+
+    // Actually, Advanced Inventory Plan said "Identifies target slot".
+    // We should implement strict types on Items to make this work.
+    // For migrated items, type is 'general'.
+
+    alert("Función de equipar desde mochila en construcción. Implementando tipos de objetos...");
+}
+
+// Replaces updateEquipData
+function equipItem(slot, itemId) {
+    let item = null;
+    if (slot === 'head') item = DEFAULT_ITEMS.head.find(i => i.id === itemId);
+    if (slot === 'torso') item = DEFAULT_ITEMS.torso.find(i => i.id === itemId);
+    if (slot === 'legs') item = DEFAULT_ITEMS.legs.find(i => i.id === itemId);
+    if (slot === 'hands') item = DEFAULT_ITEMS.hands.find(i => i.id === itemId);
+
+    // Check custom items
+    if (!item && appState.customItems) {
+        item = appState.customItems.find(i => i.id === itemId && i.type === slot);
+    }
+
+    if (item) {
+        appState.equipment[slot] = {
+            id: item.id,
+            name: item.name,
+            active: appState.equipment[slot] ? appState.equipment[slot].active : false,
+            bonusAttr: item.bonusAttr || "",
+            bonusVal: item.bonusVal || 0,
+            dmg: item.dmg || 0 // Armor dmg reduction
+        };
+        renderAttributes(); // Recalculate extras
+        saveState();
+    }
 }
 
 function toggleEquip(slot) {
@@ -992,10 +1347,33 @@ function toggleWeaponMode(mode, save = true) {
     }
 }
 
-function updateWeaponData(hand, field, value) {
-    appState.equipment[hand][field] = value;
-    saveState();
-    updateDerivedStats();
+// Replaces updateWeaponData
+function equipWeapon(hand, itemId) {
+    let item = null;
+    let list = [];
+    if (hand === 'main') list = DEFAULT_ITEMS.weapons;
+    if (hand === '2h') list = DEFAULT_ITEMS.weapons.filter(w => w.twoHanded);
+    if (hand === 'off') list = DEFAULT_ITEMS.offhand;
+
+    item = list.find(i => i.id === itemId);
+
+    if (item) {
+        let slotKey = '';
+        if (hand === 'main') slotKey = 'mainHand';
+        if (hand === 'off') slotKey = 'offHand';
+        if (hand === '2h') slotKey = 'twoHand';
+
+        appState.equipment[slotKey] = {
+            id: item.id,
+            name: item.name,
+            dmg: item.dmg || 0,
+            attr: item.attr || (hand === 'off' ? '' : 'FUE'), // Default attr
+            tc: item.tc || 0,
+            active: slotKey === 'offHand' ? (appState.equipment.offHand?.active || false) : true
+        };
+        saveState();
+        updateDerivedStats();
+    }
 }
 
 function toggleOffHand() {
@@ -1029,8 +1407,11 @@ function loadDataToUI() {
     if (notesEl) notesEl.value = appState.notes || "";
 
     // Chest
-    const chestEl = document.getElementById('storage-chest');
-    if (chestEl) chestEl.value = appState.chest || "";
+    // const chestEl = document.getElementById('storage-chest'); // Moved to dedicated UI
+    // if (chestEl) chestEl.value = appState.chest || ""; 
+    renderChestUi();
+    const chestNotesEl = document.getElementById('chest-notes');
+    if (chestNotesEl) chestNotesEl.value = appState.chestNotes || "";
 
     // Coins
     if (document.getElementById('inventory-coins')) document.getElementById('inventory-coins').value = appState.coins || 0;
@@ -1112,6 +1493,224 @@ function updateEquip(type, value) {
     appState.equipment[type] = value;
     saveState();
 }
+
+
+function renderItemStats(item) {
+    if (!item.dmg && !item.bonusAttr && !item.tc) return '';
+    let html = '<div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.2rem;">';
+    if (item.dmg) html += `<span style="margin-right:0.5rem;">Daño: ${item.dmg > 0 ? '+' : ''}${item.dmg}</span>`;
+    if (item.tc) html += `<span style="margin-right:0.5rem;">TC: ${item.tc}</span>`;
+    if (item.bonusAttr) html += `<span>${item.bonusAttr}: ${item.bonusVal > 0 ? '+' : ''}${item.bonusVal}</span>`;
+    html += '</div>';
+    return html;
+}
+
+// --- CHEST LOGIC ---
+function renderChestUi() {
+    const container = document.getElementById('chest-container');
+    if (!container) return; // Need to create this in HTML
+    container.innerHTML = '';
+
+    if (!appState.chest) appState.chest = [];
+
+    if (appState.chest.length === 0) {
+        container.innerHTML = '<div style="font-style:italic; color:var(--text-secondary); text-align:center;">El baúl está vacío.</div>';
+    }
+
+    appState.chest.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.style.marginBottom = '0.5rem';
+        div.innerHTML = `
+                <div style="padding:0.5rem; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:bold; color:var(--text-primary);">${item.name}</span>
+                        <div>
+                            <button class="btn-icon small" title="Mover a Mochila" onclick="moveToBackpack(${index})"><i class="fas fa-shopping-bag"></i></button>
+                            <button class="btn-icon small" title="Tirar" onclick="dropItem('chest', ${index})" style="color:var(--accent-red);"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    ${renderItemStats(item)}
+                </div>
+            `;
+        container.appendChild(div);
+    });
+}
+
+function renderBackpack() {
+    const backpackContainer = document.getElementById('backpack-container');
+    if (!backpackContainer) return;
+
+    backpackContainer.innerHTML = '';
+
+    // Ensure at least 8 slots
+    if (!appState.backpack) appState.backpack = new Array(8).fill(null);
+    if (appState.backpack.length < 8) {
+        const oldLen = appState.backpack.length;
+        for (let i = 0; i < (8 - oldLen); i++) {
+            appState.backpack.push(null);
+        }
+    }
+
+    appState.backpack.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'item-card'; // New class for card style
+        div.style.marginBottom = '0.5rem';
+
+        if (!item) {
+            // Empty Slot
+            div.innerHTML = `
+                <div style="padding:0.5rem; background:var(--bg-tertiary); border:1px dashed var(--border-color); color:var(--text-secondary); text-align:center; border-radius:4px;">
+                    <small>Espacio ${index + 1} (Vacío)</small>
+                </div>
+            `;
+        } else {
+            // Filled Slot
+            div.innerHTML = `
+                <div style="padding:0.5rem; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:bold; color:var(--text-primary);">${item.name}</span>
+                        <div>
+                             ${getEquipButton(index, item)}
+                            <button class="btn-icon small" title="Mover al Baúl" onclick="moveToChest(${index})"><i class="fas fa-box"></i></button>
+                            <button class="btn-icon small" title="Tirar" onclick="dropItem('backpack', ${index})" style="color:var(--accent-red);"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    ${renderItemStats(item)}
+                </div>
+            `;
+        }
+        backpackContainer.appendChild(div);
+    });
+
+    // Expansion Button
+    if (appState.backpack.length < 12) {
+        const btnDiv = document.createElement('div');
+        btnDiv.style.textAlign = 'center';
+        btnDiv.style.marginTop = '0.5rem';
+        btnDiv.innerHTML = `
+            <button class="btn-small full-width" style="border:1px dashed var(--accent-gold); background:transparent; color:var(--accent-gold);" onclick="expandBackpack()">
+                <i class="fas fa-plus"></i> Añadir Espacio
+            </button>
+        `;
+        backpackContainer.appendChild(btnDiv);
+    }
+}
+
+function expandBackpack() {
+    if (appState.backpack.length >= 12) return;
+    appState.backpack.push(null);
+    saveState();
+    renderBackpack();
+
+}
+
+function getEquipButton(index, item) {
+    return `<button class="btn-icon small" title="Equipar" onclick="equipFromBackpack(${index})"><i class="fas fa-tshirt"></i></button>`;
+}
+
+function equipFromBackpack(index) {
+    const item = appState.backpack[index];
+    if (!item) return;
+
+    // Try to infer slot
+    let compatibleSlot = null;
+    const slots = ['head', 'torso', 'legs', 'hands', 'mainHand', 'offHand'];
+
+    // Check strict compatibility first
+    for (let s of slots) {
+        if (isCompatible(item, s)) {
+            compatibleSlot = s;
+            break;
+        }
+    }
+
+    if (!compatibleSlot) {
+        // Fallback: Ask user
+        const choice = prompt("No se pudo determinar el tipo de objeto.\n¿Dónde quieres equiparlo?\n1. Cabeza\n2. Torso\n3. Piernas\n4. Manos\n5. Mano Dominante\n6. Mano No Domin. (Escudo)\n\nEscribe el número:");
+        if (choice === '1') compatibleSlot = 'head';
+        if (choice === '2') compatibleSlot = 'torso';
+        if (choice === '3') compatibleSlot = 'legs';
+        if (choice === '4') compatibleSlot = 'hands';
+        if (choice === '5') compatibleSlot = 'mainHand';
+        if (choice === '6') compatibleSlot = 'offHand';
+    }
+
+    if (!compatibleSlot) return;
+
+    handleSmartEquip(compatibleSlot, index.toString());
+}
+
+
+
+
+
+function openItemManager() {
+    document.getElementById('item-manager-modal').classList.add('active');
+    renderItemManager('all');
+}
+
+function closeItemManager() {
+    document.getElementById('item-manager-modal').classList.remove('active');
+}
+
+function filterItemManager(category) {
+    renderItemManager(category);
+}
+
+function renderItemManager(filter) {
+    const list = document.getElementById('im-item-list');
+    if (!list) return;
+    list.innerHTML = '';
+
+    let items = [];
+
+    // Aggregate all default items
+    const cat = DEFAULT_ITEMS;
+    if (filter === 'all' || filter === 'armor') {
+        items = items.concat(cat.head.map(x => ({ ...x, type: 'head' })));
+        items = items.concat(cat.torso.map(x => ({ ...x, type: 'torso' })));
+        items = items.concat(cat.legs.map(x => ({ ...x, type: 'legs' })));
+        items = items.concat(cat.hands.map(x => ({ ...x, type: 'hands' })));
+        items = items.concat(cat.offhand.map(x => ({ ...x, type: 'offhand' })));
+    }
+    if (filter === 'all' || filter === 'weapons') {
+        items = items.concat(cat.weapons.map(x => ({ ...x, type: 'weapon' })));
+    }
+
+    // Filter "None" items? Maybe keep them for unequip logic, but for "Add Item" they are useless.
+    items = items.filter(i => !i.id.includes('none'));
+
+    items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.style.cursor = 'pointer';
+        div.onclick = () => addItemFromManager(item);
+        div.innerHTML = `
+            <div style="display:flex; justify-content:space-between;">
+                <strong>${item.name}</strong>
+                <small style="color:var(--accent-gold)">+</small>
+            </div>
+            ${renderItemStats(item)}
+         `;
+        list.appendChild(div);
+    });
+}
+
+function addItemFromManager(itemTemplate) {
+    // Create a copy instance
+    const newItem = {
+        ...itemTemplate,
+        id: `gen_${Date.now()}_${Math.floor(Math.random() * 1000)}`, // Unique ID for inventory instance
+        originalId: itemTemplate.id
+    };
+
+    // Use global addItemToInventory directly
+    const success = addItemToInventory(newItem);
+    if (!success) {
+        alert("No se pudo añadir el objeto.");
+    }
+}
+
 
 // Run init
 window.onload = init;

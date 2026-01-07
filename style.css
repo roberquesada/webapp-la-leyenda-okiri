@@ -617,27 +617,67 @@ textarea:focus {
 }
 
 /* Equipment Tab Styles */
-.equipment-row {
+/* Equipment Tab Styles */
+.equip-card {
     background: var(--bg-tertiary);
     border: 1px solid var(--border-color);
-    border-radius: 4px;
-    padding: 0.8rem;
-    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s;
 }
 
-.small-select {
-    background: var(--bg-primary);
+.equip-card:hover {
+    border-color: var(--accent-gold-dim);
+}
+
+.equip-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.equip-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent-gold);
+    cursor: pointer;
+}
+
+.equip-icon-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    color: var(--text-secondary);
+}
+
+.equip-label {
+    font-weight: bold;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.equip-select {
+    background: var(--bg-secondary);
     border: 1px solid var(--border-color);
     color: var(--text-primary);
-    padding: 0.3rem;
+    padding: 8px;
     border-radius: 4px;
+    width: 100%;
+    font-family: inherit;
     font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.equip-select:focus {
+    border-color: var(--accent-gold);
+    outline: none;
 }
 
 .small-input {
-    background: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
     padding: 0.3rem;
     border-radius: 4px;
     font-size: 0.9rem;
@@ -657,4 +697,17 @@ input[type="radio"] {
     height: 1.2rem;
     margin-right: 0.5rem;
     cursor: pointer;
+}
+
+.item-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.item-card:hover {
+    border-color: var(--accent-gold);
+    transform: translateY(-1px);
 }

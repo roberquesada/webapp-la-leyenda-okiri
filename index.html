@@ -212,174 +212,26 @@
         <section id="tab-equipment" class="tab-content">
             <div class="card">
                 <h3 class="card-title">Atuendo y Armadura</h3>
-                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem; font-style:italic;">
-                    Marca la casilla para equipar el objeto y aplicar sus bonificadores.
-                </p>
-
-                <!-- Head -->
-                <div class="equipment-row">
-                    <label class="stat-label">Cabeza</label>
-                    <div class="flex-row">
-                        <input type="checkbox" id="equip-head-check" onchange="toggleEquip('head')">
-                        <input type="text" id="equip-head-name" placeholder="Ej: Yelmo de hierro"
-                            onchange="updateEquipData('head', 'name', this.value)">
-                    </div>
-                    <div class="flex-row small-gap" style="margin-top:0.3rem;">
-                        <select id="equip-head-attr" class="small-select"
-                            onchange="updateEquipData('head', 'bonusAttr', this.value)">
-                            <option value="">-</option>
-                            <option value="FUE">FUE</option>
-                            <option value="AGI">AGI</option>
-                            <option value="DES">DES</option>
-                            <option value="INT">INT</option>
-                            <option value="VOL">VOL</option>
-                            <option value="CON">CON</option>
-                        </select>
-                        <input type="number" id="equip-head-val" placeholder="+0" class="small-input"
-                            onchange="updateEquipData('head', 'bonusVal', this.value)">
-                    </div>
+                <div id="equip-container-armor" class="grid-1">
+                    <!-- Populated by JS -->
                 </div>
+            </div>
 
-                <!-- Torso -->
-                <div class="equipment-row">
-                    <label class="stat-label">Tronco</label>
-                    <div class="flex-row">
-                        <input type="checkbox" id="equip-torso-check" onchange="toggleEquip('torso')">
-                        <input type="text" id="equip-torso-name" placeholder="Ej: Armadura de cuero"
-                            onchange="updateEquipData('torso', 'name', this.value)">
-                    </div>
-                    <div class="flex-row small-gap" style="margin-top:0.3rem;">
-                        <select id="equip-torso-attr" class="small-select"
-                            onchange="updateEquipData('torso', 'bonusAttr', this.value)">
-                            <option value="">-</option>
-                            <option value="FUE">FUE</option>
-                            <option value="AGI">AGI</option>
-                            <option value="DES">DES</option>
-                            <option value="INT">INT</option>
-                            <option value="VOL">VOL</option>
-                            <option value="CON">CON</option>
-                        </select>
-                        <input type="number" id="equip-torso-val" placeholder="+0" class="small-input"
-                            onchange="updateEquipData('torso', 'bonusVal', this.value)">
-                    </div>
-                </div>
-
-                <!-- Legs -->
-                <div class="equipment-row">
-                    <label class="stat-label">Piernas</label>
-                    <div class="flex-row">
-                        <input type="checkbox" id="equip-legs-check" onchange="toggleEquip('legs')">
-                        <input type="text" id="equip-legs-name" placeholder="Ej: Grebas metálicas"
-                            onchange="updateEquipData('legs', 'name', this.value)">
-                    </div>
-                    <div class="flex-row small-gap" style="margin-top:0.3rem;">
-                        <select id="equip-legs-attr" class="small-select"
-                            onchange="updateEquipData('legs', 'bonusAttr', this.value)">
-                            <option value="">-</option>
-                            <option value="FUE">FUE</option>
-                            <option value="AGI">AGI</option>
-                            <option value="DES">DES</option>
-                            <option value="INT">INT</option>
-                            <option value="VOL">VOL</option>
-                            <option value="CON">CON</option>
-                        </select>
-                        <input type="number" id="equip-legs-val" placeholder="+0" class="small-input"
-                            onchange="updateEquipData('legs', 'bonusVal', this.value)">
-                    </div>
-                </div>
-
-                <!-- Hands -->
-                <div class="equipment-row">
-                    <label class="stat-label">Manos (Guantes/Brazales)</label>
-                    <div class="flex-row">
-                        <input type="checkbox" id="equip-hands-check" onchange="toggleEquip('hands')">
-                        <input type="text" id="equip-hands-name" placeholder="Ej: Brazales de cuero"
-                            onchange="updateEquipData('hands', 'name', this.value)">
-                    </div>
-                    <div class="flex-row small-gap" style="margin-top:0.3rem;">
-                        <select id="equip-hands-attr" class="small-select"
-                            onchange="updateEquipData('hands', 'bonusAttr', this.value)">
-                            <option value="">-</option>
-                            <option value="FUE">FUE</option>
-                            <option value="AGI">AGI</option>
-                            <option value="DES">DES</option>
-                            <option value="INT">INT</option>
-                            <option value="VOL">VOL</option>
-                            <option value="CON">CON</option>
-                        </select>
-                        <input type="number" id="equip-hands-val" placeholder="+0" class="small-input"
-                            onchange="updateEquipData('hands', 'bonusVal', this.value)">
-                    </div>
-                </div>
+            <div style="text-align:center; margin:1rem 0;">
+                <button class="btn-outline" onclick="openItemManager()">
+                    <i class="fas fa-plus"></i> Añadir Objeto (GM)
+                </button>
             </div>
 
             <div class="card">
                 <h3 class="card-title">Armas</h3>
-
-                <div style="margin-bottom: 1rem; text-align: center;">
-                    <label style="margin-right: 1rem;">
-                        <input type="radio" name="weapon-mode" value="1h" checked onchange="toggleWeaponMode('1h')"> Una
-                        Mano / Dual
-                    </label>
-                    <label>
-                        <input type="radio" name="weapon-mode" value="2h" onchange="toggleWeaponMode('2h')"> A Dos Manos
-                    </label>
-                </div>
-
-                <!-- 1H Section -->
-                <div id="weapon-1h-section">
-                    <div class="equipment-row">
-                        <label id="lbl-main-hand" class="stat-label">Mano Dominante</label>
-                        <input type="text" id="equip-main-name" placeholder="Nombre Arma"
-                            onchange="updateWeaponData('mainHand', 'name', this.value)">
-                        <div class="flex-row small-gap" style="margin-top:0.5rem">
-                            <input type="number" id="equip-main-dmg" placeholder="Daño (ej: 4)" class="small-input"
-                                style="flex:1" onchange="updateWeaponData('mainHand', 'dmg', this.value)">
-                            <select id="equip-main-attr" class="small-select" style="flex:1"
-                                onchange="updateWeaponData('mainHand', 'attr', this.value)">
-                                <option value="FUE">FUE</option>
-                                <option value="AGI">AGI</option>
-                                <option value="DES">DES</option>
-                                <option value="CON">CON</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="equipment-row">
-                        <label id="lbl-off-hand" class="stat-label">Mano No Dominante (Escudo/Objeto)</label>
-                        <div class="flex-row">
-                            <input type="checkbox" id="equip-off-check" onchange="toggleOffHand()">
-                            <input type="text" id="equip-off-name" placeholder="Ej: Escudo ligero"
-                                onchange="updateWeaponData('offHand', 'name', this.value)">
-                            <input type="number" id="equip-off-val" placeholder="+TC" class="small-input"
-                                style="width:60px; margin-left:0.5rem;"
-                                onchange="updateWeaponData('offHand', 'bonusVal', this.value)">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2H Section -->
-                <div id="weapon-2h-section" style="display:none;">
-                    <div class="equipment-row">
-                        <label class="stat-label">Ambas Manos</label>
-                        <input type="text" id="equip-2h-name" placeholder="Nombre Arma A Dos Manos"
-                            onchange="updateWeaponData('twoHand', 'name', this.value)">
-                        <div class="flex-row small-gap" style="margin-top:0.5rem">
-                            <input type="number" id="equip-2h-dmg" placeholder="Daño (ej: 6)" class="small-input"
-                                style="flex:1" onchange="updateWeaponData('twoHand', 'dmg', this.value)">
-                            <select id="equip-2h-attr" class="small-select" style="flex:1"
-                                onchange="updateWeaponData('twoHand', 'attr', this.value)">
-                                <option value="FUE">FUE</option>
-                                <option value="AGI" selected>AGI</option>
-                                <option value="DES">DES</option>
-                            </select>
-                        </div>
-                    </div>
+                <div id="equip-container-weapons" class="grid-1">
+                    <!-- Populated by JS -->
                 </div>
             </div>
 
             <div class="card">
-                <h3 class="card-title">Mochila (Máx 8)</h3>
+                <h3 class="card-title">Mochila (Máx 12)</h3>
                 <div id="backpack-container" class="grid-1">
                     <!-- Populated by JS -->
                 </div>
@@ -462,7 +314,13 @@
 
             <div class="card">
                 <h3>Baúl</h3>
-                <textarea id="storage-chest" rows="6" placeholder="Objetos guardados en el baúl..."></textarea>
+                <div id="chest-container" class="grid-1">
+                    <!-- Populated by JS -->
+                </div>
+                <div style="margin-top:1rem; border-top:1px solid var(--border-color); padding-top:0.5rem;">
+                    <label class="stat-label">Notas / Objetos antiguos</label>
+                    <textarea id="chest-notes" rows="4" placeholder="Notas del baúl..."></textarea>
+                </div>
             </div>
         </section>
 
@@ -484,8 +342,16 @@
                     <button id="btn-import" class="btn-outline" onclick="triggerImport()"><i
                             class="fas fa-file-import"></i> Importar</button>
                 </div>
+
+                <button class="btn-outline full-width" style="margin-top:1rem;" onclick="openItemManager()">
+                    <i class="fas fa-toolbox"></i> Administrador de Objetos (GM)
+                </button>
+
                 <!-- Hidden Input -->
                 <input type="file" id="import-file" style="display:none;" onchange="importData(this)">
+
+                <div class="separator-line"></div>
+
 
                 <div style="margin-top:1rem;">
                     <button id="btn-delete" class="btn-outline"
@@ -554,6 +420,54 @@
             <span>Ajustes</span>
         </button>
     </nav>
+
+    <!-- Item Creator Modal -->
+    <div id="item-creator-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="text-align:center; margin-bottom:1rem; color:var(--accent-gold);">Crear Objeto</h3>
+            <div style="background:var(--bg-secondary); padding:1rem; border-radius:8px;">
+                <div class="form-group">
+                    <label>Tipo (Solo Cabeza/Torso)</label>
+                    <select id="ci-type" class="full-width">
+                        <option value="head">Cabeza</option>
+                        <option value="torso">Torso</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="ci-name" class="full-width" placeholder="Ej: Capucha de Mago">
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Reducción Daño (Negativo)</label>
+                        <input type="number" id="ci-dmg" class="full-width" placeholder="-1" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Atributo Extra</label>
+                        <select id="ci-attr" class="full-width">
+                            <option value="">Ninguno</option>
+                            <option value="FUE">FUE</option>
+                            <option value="AGI">AGI</option>
+                            <option value="DES">DES</option>
+                            <option value="INT">INT</option>
+                            <option value="VOL">VOL</option>
+                            <option value="CON">CON</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Valor Atributo (+/-)</label>
+                    <input type="number" id="ci-val" class="full-width" placeholder="+1" value="0">
+                </div>
+                <div class="flex-row" style="margin-top:1rem; gap:1rem;">
+                    <button class="btn-outline" onclick="closeItemCreator()">Cancelar</button>
+                    <button class="btn-small" onclick="createCustomItem()" style="flex:1;">
+                        <i class="fas fa-hammer"></i> Crear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 
@@ -625,6 +539,25 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Manager Modal -->
+    <div id="item-manager-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="text-align:center; margin-bottom:1rem; color:var(--accent-gold);">Administrador de Objetos</h3>
+            <div style="margin-bottom:1rem; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center;">
+                <button class="btn-small active" onclick="filterItemManager('all')">Todos</button>
+                <button class="btn-small" onclick="filterItemManager('weapons')">Armas</button>
+                <button class="btn-small" onclick="filterItemManager('armor')">Armadura</button>
+                <button class="btn-small" onclick="filterItemManager('general')">General</button>
+            </div>
+            <div id="im-item-list" class="grid-1">
+                <!-- Populated by JS -->
+            </div>
+            <div style="text-align: center; margin-top:1rem;">
+                <button class="btn-outline" onclick="closeItemManager()">Cerrar</button>
             </div>
         </div>
     </div>
