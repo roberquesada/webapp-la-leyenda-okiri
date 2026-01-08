@@ -355,10 +355,6 @@
                             class="fas fa-file-import"></i> Importar</button>
                 </div>
 
-                <button class="btn-outline full-width" style="margin-top:1rem;" onclick="openItemManager()">
-                    <i class="fas fa-toolbox"></i> Administrador de Objetos (GM)
-                </button>
-
                 <!-- Hidden Input -->
                 <input type="file" id="import-file" style="display:none;" onchange="importData(this)">
 
@@ -373,7 +369,23 @@
                     </button>
                 </div>
             </div>
-        </section>
+
+            <div class="card" style="border-color: var(--accent-gold-dim);">
+                <h3>Gestión de Objetos</h3>
+                <div class="grid-2">
+                    <button class="btn-outline" onclick="openItemManager()">
+                        <i class="fas fa-toolbox"></i> Administrador
+                    </button>
+                    <button class="btn-outline" onclick="openItemCreator()">
+                        <i class="fas fa-hammer"></i> Crear Nuevo
+                    </button>
+                </div>
+            </div>
+
+
+
+    </div>
+    </section>
 
     </div>
 
@@ -439,10 +451,16 @@
             <h3 style="text-align:center; margin-bottom:1rem; color:var(--accent-gold);">Crear Objeto</h3>
             <div style="background:var(--bg-secondary); padding:1rem; border-radius:8px;">
                 <div class="form-group">
-                    <label>Tipo (Solo Cabeza/Torso)</label>
+                    <label>Tipo de Objeto</label>
                     <select id="ci-type" class="full-width">
                         <option value="head">Cabeza</option>
                         <option value="torso">Torso</option>
+                        <option value="legs">Piernas</option>
+                        <option value="hands">Manos / Guantes</option>
+                        <option value="weapon">Arma (Mano Dominante)</option>
+                        <option value="shield">Escudo (Mano No Dom.)</option>
+                        <option value="consumable">Consumible (Poción/Comida)</option>
+                        <option value="general">Otro / General</option>
                     </select>
                 </div>
                 <div class="form-group">

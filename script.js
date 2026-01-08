@@ -528,15 +528,37 @@ function createCustomItem() {
 
     if (!appState.customItems) appState.customItems = [];
 
+    let desc = "Objeto personalizado";
+    let effect = null;
+
+    if (type === 'consumable') {
+        desc = `Restaura ${val} PV`;
+        effect = 'hp';
+    } else if (type === 'weapon') {
+        desc = `Daño: ${dmg || '?'}`;
+    }
+
     const newItem = {
         id: `cust_${Date.now()}`,
         name: name,
         type: type,
         dmg: dmg,
-        bonusAttr: attr !== 'none' ? attr : null,
+        tc: (['shield', 'head', 'torso', 'legs', 'hands'].includes(type)) ? (dmg || 0) : 0, // Armor usually maps dmg/tc logic
+        rowDmg: (type === 'weapon') ? (dmg || 0) : 0, // Weapon dmg
+        attr: (['weapon'].includes(type)) ? (attr !== 'none' ? attr : 'FUE') : null, // Weapon attr
+        bonusAttr: (attr !== 'none' && !['weapon'].includes(type)) ? attr : null,
         bonusVal: val,
-        desc: "Objeto personalizado"
+        val: val, // For consumables
+        effect: effect,
+        desc: desc,
+        qty: 1
     };
+
+    // Normalize stats based on type for combat engine
+    if (type === 'weapon') {
+        newItem.dmg = dmg;
+        newItem.attr = attr !== '' ? attr : 'FUE';
+    }
 
     if (!appState.customItems) appState.customItems = [];
     appState.customItems.push(newItem);
@@ -1159,7 +1181,7 @@ function handleSmartEquip(slot, value) {
 
     saveState();
     renderEquipment();
-    updateDerivedStats();
+    renderAttributes(); // Recalculate extras (which calls updateDerivedStats)
 }
 
 function clearSlot(slot) {
@@ -1236,6 +1258,7 @@ function addItemToInventory(item) {
                 addToBackpack(current);
             }
             setSlot(compatibleSlot, item);
+            renderAttributes(); // Recalculate extras
             saveState();
             renderEquipment();
             return true;
